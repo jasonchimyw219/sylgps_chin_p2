@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>小二中文學習平台 Primary 2</title>
+<style>
+:root{
+  --pri:#5B5EA6;--pri2:#9B59B6;--ok:#27AE60;--err:#E74C3C;--warn:#F39C12;
+  --bg:#F7F7FB;--bg2:#FFFFFF;--txt:#2C2C54;--muted:#888;--border:#E0E0EE;
+  --rad:16px;--sha:0 4px 18px rgba(0,0,0,.10);
+}
+body.dark{
+  --bg:#1a1a2e;--bg2:#16213e;--txt:#eee;--muted:#aaa;--border:#2a2a4a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans TC',sans-serif,system-ui;background:var(--bg);color:var(--txt);
+  min-height:100vh;font-size:18px;transition:background .3s,color .3s;}
+.screen{display:none;flex-direction:column;min-height:100vh;max-width:820px;margin:0 auto;padding:16px;}
+.screen.active{display:flex;}
+/* Game header */
+.gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.ghT{font-size:22px;font-weight:900;color:var(--pri);}
+/* Buttons */
+.btn{padding:12px 22px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;
+  background:var(--pri);color:#fff;transition:transform .1s,opacity .1s;touch-action:manipulation;}
+.btn:active{transform:scale(.95);}
+.bSm{padding:9px 16px;font-size:14px;}
+.bSec{background:var(--ok);}
+.bErr{background:var(--err);}
+.bOut{background:transparent;color:var(--pri);border:2px solid var(--pri);}
+.bInf{background:#2980B9;}
+.bRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+.bRow2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
+/* Cards */
+.card{background:var(--bg2);border-radius:var(--rad);padding:18px;box-shadow:var(--sha);margin-bottom:14px;}
+/* Timer */
+.timerBox{font-size:15px;font-weight:700;color:var(--warn);background:rgba(243,156,18,.12);
+  padding:5px 12px;border-radius:20px;display:none;}
+/* Progress dots */
+.qdots{display:flex;gap:5px;flex-wrap:wrap;}
+.qdot{width:10px;height:10px;border-radius:50%;background:var(--border);}
+.qdot.done{background:var(--ok);}
+.qdot.cur{background:var(--pri);}
+/* Scoreboard */
+.sbArea{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.scCard{background:var(--bg2);border-radius:12px;padding:10px 14px;min-width:90px;text-align:center;
+  box-shadow:var(--sha);cursor:pointer;border:2px solid transparent;transition:border .2s;}
+.scCard.active{border-color:var(--pri);}
+.scCard.lvB{border-left:4px solid var(--warn);}
+.scN{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px;}
+.scS{font-size:18px;font-weight:900;color:var(--pri);}
+.scPick{font-size:11px;color:var(--muted);margin-top:2px;}
+/* Complete banner */
+.completeBanner{display:none;background:linear-gradient(135deg,var(--pri),var(--pri2));
+  color:#fff;border-radius:var(--rad);padding:24px;text-align:center;margin:12px 0;
+  box-shadow:0 6px 24px rgba(91,94,166,.35);}
+.completeBanner.show{display:block;}
+.bigTxt{font-size:22px;font-weight:900;margin-bottom:10px;}
+/* Feedback */
+.fb{font-size:18px;font-weight:700;min-height:28px;margin:8px 0;text-align:center;}
+/* Hint box */
+.hintBox{background:rgba(91,94,166,.1);border-radius:10px;padding:10px 14px;
+  font-size:15px;color:var(--pri);display:none;margin:8px 0;}
+.hintBox.show{display:block;}
+/* Toggle buttons */
+.tglRow{display:flex;gap:6px;flex-wrap:wrap;}
+.tgl{padding:8px 14px;border:2px solid var(--border);border-radius:10px;font-size:14px;
+  font-weight:700;cursor:pointer;background:var(--bg2);color:var(--muted);transition:all .2s;}
+.tgl.on{background:var(--pri);color:#fff;border-color:var(--pri);}
+/* Teacher panel */
+.tPanel{background:var(--bg2);border-radius:var(--rad);padding:18px;margin-bottom:14px;box-shadow:var(--sha);}
+.tPanel h3{font-size:16px;font-weight:800;color:var(--pri);margin-bottom:12px;}
+.setGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.setItem{background:var(--bg);border-radius:10px;padding:12px;}
+.setLbl{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;}
+.stRow{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.nameInput{flex:1;min-width:100px;padding:8px 12px;border-radius:10px;
+  border:2px solid var(--border);background:var(--bg);color:var(--txt);font-size:15px;}
+.lvlRow{display:flex;gap:5px;}
+.lvlBtn{padding:6px 10px;border:2px solid var(--border);border-radius:8px;font-size:13px;
+  font-weight:700;cursor:pointer;background:var(--bg);color:var(--muted);}
+.lvlBtn.on{background:var(--pri);color:#fff;border-color:var(--pri);}
+.removeBtn{width:30px;height:30px;border-radius:50%;border:none;background:var(--err);
+  color:#fff;font-size:16px;cursor:pointer;line-height:1;}
+.progBar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.progFill{height:100%;background:var(--pri);border-radius:4px;transition:width .4s;}
+/* G1 - 詞語配對 */
+.matchGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
+.matchWord{background:var(--bg2);border:2px solid var(--border);border-radius:12px;
+  padding:14px 10px;text-align:center;font-size:22px;font-weight:900;cursor:pointer;
+  transition:all .2s;min-height:70px;display:flex;align-items:center;justify-content:center;}
+.matchWord.sel{border-color:var(--pri);background:rgba(91,94,166,.12);transform:scale(1.04);}
+.matchWord.done{opacity:.3;pointer-events:none;background:var(--ok);color:#fff;border-color:var(--ok);}
+.matchWord.wrong{border-color:var(--err);animation:shake .3s;}
+.matchDef{background:var(--bg2);border:2px solid var(--border);border-radius:12px;
+  padding:12px 10px;text-align:center;font-size:15px;cursor:pointer;transition:all .2s;
+  min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.matchDef.sel{border-color:var(--ok);background:rgba(39,174,96,.08);}
+.matchDef.done{opacity:.3;pointer-events:none;background:var(--ok);color:#fff;border-color:var(--ok);}
+.matchDef.wrong{border-color:var(--err);animation:shake .3s;}
+/* G2 - 填空 */
+.fillSent{font-size:24px;font-weight:700;line-height:1.8;text-align:center;margin:12px 0;padding:16px;
+  background:var(--bg2);border-radius:var(--rad);box-shadow:var(--sha);}
+.fillBlank{display:inline-block;min-width:80px;border-bottom:3px solid var(--pri);
+  text-align:center;color:var(--pri);font-weight:900;padding:0 8px;vertical-align:bottom;}
+.fillOpts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0;}
+.fillOpt{background:var(--bg2);border:2px solid var(--border);border-radius:12px;
+  padding:12px 18px;font-size:20px;font-weight:800;cursor:pointer;transition:all .2s;
+  touch-action:manipulation;}
+.fillOpt:hover{border-color:var(--pri);}
+.fillOpt.correct{background:var(--ok);color:#fff;border-color:var(--ok);}
+.fillOpt.wrong{background:var(--err);color:#fff;border-color:var(--err);}
+/* G3 - 句子重組 */
+.sentB{min-height:80px;border:2px dashed var(--border);border-radius:var(--rad);
+  padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  background:var(--bg2);margin:10px 0;transition:border-color .2s;}
+.sentB.over{border-color:var(--pri);background:rgba(91,94,166,.05);}
+.wcard{background:var(--pri);color:#fff;border-radius:10px;padding:10px 14px;
+  font-size:20px;font-weight:800;cursor:grab;touch-action:none;user-select:none;
+  box-shadow:0 2px 8px rgba(91,94,166,.3);transition:transform .15s,opacity .15s;}
+.wcard:active{cursor:grabbing;transform:scale(1.08);}
+.wcard.used{opacity:.35;cursor:not-allowed;}
+#g3pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:50px;}
+/* G4 - 標點符號 */
+.puntSent{font-size:22px;font-weight:700;line-height:2.0;text-align:center;padding:16px;
+  background:var(--bg2);border-radius:var(--rad);box-shadow:var(--sha);margin:10px 0;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;}
+.pSlot{display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;height:44px;border:2px dashed var(--border);border-radius:8px;
+  font-size:20px;font-weight:900;cursor:pointer;transition:all .2s;
+  background:var(--bg);color:var(--pri);margin:2px;}
+.pSlot.filled{border-style:solid;border-color:var(--pri);background:rgba(91,94,166,.1);}
+.pSlot.ok{border-color:var(--ok);background:rgba(39,174,96,.1);color:var(--ok);}
+.pSlot.err{border-color:var(--err);background:rgba(231,76,60,.1);color:var(--err);}
+.pKeys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;}
+.pKey{background:var(--bg2);border:2px solid var(--border);border-radius:10px;
+  padding:10px 16px;font-size:22px;font-weight:900;cursor:pointer;transition:all .2s;
+  min-width:48px;text-align:center;touch-action:manipulation;}
+.pKey:active{background:var(--pri);color:#fff;}
+/* G5 - 量詞 */
+.mwQ{font-size:26px;font-weight:700;text-align:center;padding:20px;
+  background:var(--bg2);border-radius:var(--rad);box-shadow:var(--sha);margin:10px 0;line-height:1.8;}
+.mwBlank{display:inline-block;min-width:60px;border-bottom:3px solid var(--pri);
+  text-align:center;color:var(--pri);font-weight:900;padding:0 6px;vertical-align:bottom;}
+.mwOpts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0;}
+.mwOpt{background:var(--bg2);border:2px solid var(--border);border-radius:12px;
+  padding:16px 24px;font-size:26px;font-weight:900;cursor:pointer;transition:all .2s;
+  touch-action:manipulation;min-width:70px;text-align:center;}
+.mwOpt:hover{border-color:var(--pri);}
+.mwOpt.correct{background:var(--ok);color:#fff;border-color:var(--ok);}
+.mwOpt.wrong{background:var(--err);color:#fff;border-color:var(--err);}
+.pop{animation:pop .3s;}
+/* G6 - 閱讀理解 */
+.passText{font-size:18px;line-height:2;background:var(--bg2);border-radius:var(--rad);
+  padding:18px;box-shadow:var(--sha);margin:10px 0;max-height:220px;overflow-y:auto;}
+.rdQ{background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--sha);}
+.rdQT{font-size:16px;font-weight:700;margin-bottom:10px;}
+.rdOpts{display:flex;flex-direction:column;gap:8px;}
+.rdOpt{padding:10px 14px;border:2px solid var(--border);border-radius:10px;
+  font-size:15px;cursor:pointer;transition:all .2s;touch-action:manipulation;}
+.rdOpt:hover{border-color:var(--pri);}
+.rdOpt.correct{background:var(--ok);color:#fff;border-color:var(--ok);}
+.rdOpt.wrong{background:var(--err);color:#fff;border-color:var(--err);}
+.rdFill{width:100%;padding:8px 12px;border-radius:8px;border:2px solid var(--border);
+  font-size:16px;background:var(--bg);color:var(--txt);}
+/* Home game cards */
+.gameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0;}
+.gameCard{background:var(--bg2);border-radius:var(--rad);padding:18px 12px;text-align:center;
+  cursor:pointer;box-shadow:var(--sha);transition:transform .15s,box-shadow .15s;
+  border-top:5px solid var(--pri);position:relative;overflow:hidden;}
+.gameCard::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:inherit;}
+.gameCard:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(0,0,0,.18);}
+.gameCard:active{transform:scale(.96);}
+.gcIco{font-size:40px;margin-bottom:10px;}
+.gcNm{font-size:16px;font-weight:900;}
+.gcSub{font-size:12px;color:var(--muted);margin-top:4px;}
+.gc1{border-top-color:#5B5EA6;}.gc2{border-top-color:#E67E22;}.gc3{border-top-color:#27AE60;}
+.gc4{border-top-color:#2980B9;}.gc5{border-top-color:#E91E63;}.gc6{border-top-color:#16A085;}.gc7{border-top-color:#F1C40F;}
+/* Leaderboard */
+.lbRow{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--bg2);border-radius:12px;margin-bottom:8px;box-shadow:var(--sha);}
+.lbRk{font-size:22px;min-width:36px;text-align:center;}
+.lbNm{flex:1;font-size:18px;font-weight:700;}
+.lbSc{font-size:22px;font-weight:900;color:var(--pri);}
+/* Startup screen */
+.startCard{background:var(--bg2);border-radius:var(--rad);padding:24px;
+  box-shadow:var(--sha);max-width:500px;width:100%;margin:0 auto;}
+.startTitle{font-size:28px;font-weight:900;color:var(--pri);text-align:center;margin-bottom:8px;}
+.startSub{font-size:15px;color:var(--muted);text-align:center;margin-bottom:20px;}
+.stInput{width:100%;padding:12px 16px;border-radius:12px;border:2px solid var(--border);
+  font-size:18px;background:var(--bg);color:var(--txt);margin-bottom:10px;}
+/* Chapter badge */
+.chBdg{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;
+  font-size:13px;font-weight:700;color:#fff;}
+.ch1{background:#E74C3C;}.ch2{background:#E67E22;}.ch3{background:#27AE60;}.ch4{background:#2980B9;}
+/* Animations */
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+@keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.25);}100%{transform:scale(1);}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.fadeIn{animation:fadeIn .3s ease;}
+/* Confetti canvas */
+#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+/* Dark mode toggle */
+.iBtn{background:none;border:none;font-size:20px;cursor:pointer;padding:4px 8px;border-radius:8px;}
+.iBtn:hover{background:var(--border);}
+/* Responsive */
+@media(max-width:500px){
+  .setGrid{grid-template-columns:1fr;}
+  .matchGrid{grid-template-columns:1fr 1fr;}
+  .matchWord{font-size:18px;padding:10px 6px;}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<!-- ══════════ STARTUP ══════════ -->
+<div class="screen active" id="screen-start" style="justify-content:center;align-items:center;">
+  <div class="startCard">
+    <div class="startTitle">📚 小二中文學習平台</div>
+    <div class="startSub">Primary 2 中文學習平台</div>
+    <div id="stInputs"></div>
+    <button class="btn bSec" style="width:100%;margin-top:6px;" onclick="App.startSession()">▶ 開始學習</button>
+    <button class="btn bOut bSm" style="width:100%;margin-top:8px;" onclick="App.addStartInput()">＋ 加學生</button>
+  </div>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="screen" id="screen-home">
+  <div class="gh">
+    <div class="ghT">📚 小二中文學習平台</div>
+    <div style="display:flex;gap:8px;">
+      <button class="iBtn" onclick="App.toggleDark()">🌙</button>
+      <button class="iBtn" id="teacherBtn" onclick="App.openTeacher()" style="display:none">👩‍🏫</button>
+    </div>
+  </div>
+  <div class="sbArea" id="sbHome"></div>
+  <div class="gameGrid">
+    <div class="gameCard gc1" onclick="G1.start()"><div class="gcIco">🎴</div><div class="gcNm">詞語配對</div><div class="gcSub">配對詞語與解釋</div></div>
+    <div class="gameCard gc2" onclick="G2.start()"><div class="gcIco">✏️</div><div class="gcNm">填空練習</div><div class="gcSub">選詞填入句子</div></div>
+    <div class="gameCard gc3" onclick="G3.start()"><div class="gcIco">🔀</div><div class="gcNm">句子重組</div><div class="gcSub">排列正確順序</div></div>
+    <div class="gameCard gc4" onclick="G4.start()"><div class="gcIco">，。</div><div class="gcNm">標點符號</div><div class="gcSub">填入正確標點</div></div>
+    <div class="gameCard gc5" onclick="G5.start()"><div class="gcIco">🔢</div><div class="gcNm">量詞選擇</div><div class="gcSub">選正確量詞</div></div>
+    <div class="gameCard gc6" onclick="G6.start()"><div class="gcIco">📖</div><div class="gcNm">閱讀理解</div><div class="gcSub">讀文章答問題</div></div>
+    <div class="gameCard gc7" onclick="LB.show()"><div class="gcIco">🏆</div><div class="gcNm">排行榜</div><div class="gcSub">查看得分</div></div>
+  </div>
+  <div style="text-align:center;margin-top:8px;">
+    <button class="btn bOut bSm" onclick="App.openTeacher()">👩‍🏫 教師面板</button>
+  </div>
+</div>
+
+<!-- ══════════ TEACHER ══════════ -->
+<div class="screen" id="screen-teacher">
+  <div class="gh">
+    <div class="ghT">👩‍🏫 教師控制面板</div>
+    <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+  </div>
+  <div class="tPanel">
+    <h3>👥 學生管理</h3>
+    <div id="tStList"></div>
+    <div class="bRow">
+      <button class="btn bInf bSm" onclick="Teacher.add()">＋ 加學生</button>
+      <button class="btn bSec bSm" onclick="Teacher.reset()">🔄 重置分數</button>
+    </div>
+  </div>
+  <div class="tPanel">
+    <h3>⚙️ 遊戲設置</h3>
+    <div class="setGrid">
+      <div class="setItem">
+        <div class="setLbl">計時器（秒）</div>
+        <div class="tglRow">
+          <button class="tgl on" onclick="Teacher.setTimer(0,this)">關</button>
+          <button class="tgl" onclick="Teacher.setTimer(30,this)">30s</button>
+          <button class="tgl" onclick="Teacher.setTimer(60,this)">60s</button>
+          <button class="tgl" onclick="Teacher.setTimer(90,this)">90s</button>
+        </div>
+      </div>
+      <div class="setItem">
+        <div class="setLbl">提示（程度B學生）</div>
+        <div class="tglRow">
+          <button class="tgl on" id="hintOn" onclick="Teacher.setHint(true)">開啟</button>
+          <button class="tgl" id="hintOff" onclick="Teacher.setHint(false)">關閉</button>
+        </div>
+      </div>
+      <div class="setItem">
+        <div class="setLbl">英文字幕</div>
+        <div class="tglRow">
+          <button class="tgl on" id="enOn" onclick="Teacher.setEn(true)">開啟</button>
+          <button class="tgl" id="enOff" onclick="Teacher.setEn(false)">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tPanel">
+    <h3>📊 分數記錄</h3>
+    <div id="tScores"></div>
+  </div>
+  <div class="tPanel">
+    <h3>🤖 AI出題 (DeepSeek)</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">輸入 DeepSeek API Key，量詞／標點題目用完後可 AI 生成新題。免費申請：<a href="https://platform.deepseek.com" target="_blank" style="color:var(--pri)">platform.deepseek.com</a></p>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input id="aiKeyInput" type="password" placeholder="sk-..." style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--txt);font-size:14px;">
+      <button class="btn bInf bSm" onclick="AI.setKey(document.getElementById('aiKeyInput').value)">儲存</button>
+    </div>
+    <div id="aiStatus" style="margin-top:8px;font-size:13px;color:var(--muted);"></div>
+  </div>
+</div>
+
+<!-- ══════════ G1 詞語配對 ══════════ -->
+<div class="screen" id="screen-g1">
+  <div class="gh">
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div class="ghT">🎴 詞語配對</div>
+      <div id="g1chInfo"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="qdots" id="g1dots"></div>
+      <div class="timerBox" id="g1timer">⏱</div>
+      <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+    </div>
+  </div>
+  <div class="sbArea" id="g1sb"></div>
+  <div class="fb" id="g1fb"></div>
+  <div class="matchGrid" id="g1words"></div>
+  <div style="font-size:13px;color:var(--muted);text-align:center;margin:4px 0;">↑ 詞語　　點擊詞語，再點擊對應的解釋</div>
+  <div class="matchGrid" id="g1defs"></div>
+  <div style="font-size:13px;color:var(--muted);text-align:center;margin:4px 0;">↑ 解釋提示</div>
+  <div class="completeBanner" id="g1banner"><div class="bigTxt" id="g1bannerTxt"></div><div class="bRow2" id="g1bannerBtns"></div></div>
+</div>
+
+<!-- ══════════ G2 填空練習 ══════════ -->
+<div class="screen" id="screen-g2">
+  <div class="gh">
+    <div class="ghT">✏️ 填空練習</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="qdots" id="g2dots"></div>
+      <div class="timerBox" id="g2timer">⏱</div>
+      <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+    </div>
+  </div>
+  <div class="sbArea" id="g2sb"></div>
+  <div class="fillSent" id="g2sent"></div>
+  <div class="fb" id="g2fb"></div>
+  <div class="fillOpts" id="g2opts"></div>
+  <div class="hintBox" id="g2hint"></div>
+  <div class="completeBanner" id="g2banner"><div class="bigTxt" id="g2bannerTxt"></div><div class="bRow2" id="g2bannerBtns"></div></div>
+</div>
+
+<!-- ══════════ G3 句子重組 ══════════ -->
+<div class="screen" id="screen-g3">
+  <div class="gh">
+    <div class="ghT">🔀 句子重組</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="qdots" id="g3dots"></div>
+      <div class="timerBox" id="g3timer">⏱</div>
+      <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+    </div>
+  </div>
+  <div class="sbArea" id="g3sb"></div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:6px;">把詞語卡拖到方框內，排列成正確句子：</div>
+  <div class="sentB" id="g3builder"></div>
+  <div class="fb" id="g3fb"></div>
+  <div class="hintBox" id="g3hint"></div>
+  <div id="g3pool"></div>
+  <div class="bRow" style="justify-content:center;">
+    <button class="btn bSm bSec" id="g3hintBtn" style="display:none" onclick="G3.hint()">💡 提示</button>
+    <button class="btn bSm bInf" onclick="G3.check()">✓ 檢查</button>
+    <button class="btn bSm bOut" onclick="G3.clear()">🗑 清除</button>
+    <button class="btn bSm" onclick="G3.next()">跳過 →</button>
+  </div>
+  <div class="completeBanner" id="g3banner"><div class="bigTxt" id="g3bannerTxt"></div><div class="bRow2" id="g3bannerBtns"></div></div>
+</div>
+
+<!-- ══════════ G4 標點符號 ══════════ -->
+<div class="screen" id="screen-g4">
+  <div class="gh">
+    <div class="ghT">，。 標點符號</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="qdots" id="g4dots"></div>
+      <div class="timerBox" id="g4timer">⏱</div>
+      <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+    </div>
+  </div>
+  <div class="sbArea" id="g4sb"></div>
+  <div class="puntSent" id="g4sent"></div>
+  <div class="pKeys" id="g4keys"></div>
+  <div class="fb" id="g4fb"></div>
+  <div class="hintBox" id="g4hint"></div>
+  <div class="bRow" style="justify-content:center;">
+    <button class="btn bSm bInf" onclick="G4.check()">✓ 檢查</button>
+    <button class="btn bSm bOut" onclick="G4.clear()">🗑 清除</button>
+  </div>
+  <div class="completeBanner" id="g4banner"><div class="bigTxt" id="g4bannerTxt"></div><div class="bRow2" id="g4bannerBtns"></div></div>
+</div>
+
+<!-- ══════════ G5 量詞 ══════════ -->
+<div class="screen" id="screen-g5">
+  <div class="gh">
+    <div class="ghT">🔢 量詞選擇</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="qdots" id="g5dots"></div>
+      <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+    </div>
+  </div>
+  <div class="sbArea" id="g5sb"></div>
+  <div class="mwQ" id="g5q"></div>
+  <div class="mwOpts" id="g5opts"></div>
+  <div class="fb" id="g5fb"></div>
+  <div class="completeBanner" id="g5banner"><div class="bigTxt" id="g5bannerTxt"></div><div class="bRow2" id="g5bannerBtns"></div></div>
+</div>
+
+<!-- ══════════ G6 閱讀理解 ══════════ -->
+<div class="screen" id="screen-g6">
+  <div class="gh">
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div class="ghT">📖 閱讀理解</div>
+      <div id="g6info" style="font-size:13px;color:var(--muted);"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="qdots" id="g6dots"></div>
+      <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+    </div>
+  </div>
+  <div class="sbArea" id="g6sb"></div>
+  <div class="passText" id="g6text"></div>
+  <div id="g6qs"></div>
+  <div class="fb" id="g6fb"></div>
+  <div class="bRow" style="justify-content:center;">
+    <button class="btn bSm bInf" onclick="G6.check()">✓ 提交答案</button>
+  </div>
+  <div class="completeBanner" id="g6banner"><div class="bigTxt" id="g6bannerTxt"></div><div class="bRow2" id="g6bannerBtns"></div></div>
+</div>
+
+<!-- ══════════ LEADERBOARD ══════════ -->
+<div class="screen" id="screen-lb">
+  <div class="gh">
+    <div class="ghT">🏆 排行榜</div>
+    <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
+  </div>
+  <div id="lbList"></div>
+  <div class="bRow" style="justify-content:center;margin-top:12px;">
+    <button class="btn bSec" onclick="Teacher.reset();App.showHome()">🔄 重置分數</button>
+  </div>
+</div>
+<script>
+/* ══ DATA ══════════════════════════════════════════════════════════ */
+const VOCAB = {
+  CH01:{label:'逛花市',emoji:'🌸',cls:'ch1',words:[
+    {w:'熱鬧',e:'lively/bustling',h:'很多人，很喧嘩'},
+    {w:'漂亮',e:'beautiful',h:'好看，美麗'},
+    {w:'歡笑',e:'laughter/joy',h:'快樂地笑'},
+    {w:'迎接',e:'to welcome',h:'去見和接待'},
+    {w:'恭喜',e:'congratulations',h:'向人表示高興'},
+  ]},
+  CH02:{label:'我叫「年」',emoji:'🐉',cls:'ch2',words:[
+    {w:'害怕',e:'afraid/scared',h:'感到危險，心裡緊張'},
+    {w:'躲',e:'to hide',h:'藏起來，不讓人看見'},
+    {w:'慶祝',e:'to celebrate',h:'為好事而高興地慶賀'},
+    {w:'難過',e:'sad/upset',h:'心情不好，傷心'},
+    {w:'刺眼',e:'glaring/dazzling',h:'光線太強，眼睛不舒服'},
+  ]},
+  CH03:{label:'摺青蛙',emoji:'🐸',cls:'ch3',words:[
+    {w:'摺',e:'to fold',h:'把紙折疊'},
+    {w:'耐心',e:'patience',h:'慢慢做，不心急'},
+    {w:'完成',e:'to complete/finish',h:'做好，做完'},
+    {w:'跳',e:'to jump/leap',h:'用腳彈起來'},
+    {w:'稱讚',e:'to praise',h:'說別人做得好'},
+  ]},
+  CH04:{label:'送禮物',emoji:'🎁',cls:'ch4',words:[
+    {w:'興奮',e:'excited',h:'心情非常激動，很期待'},
+    {w:'製作',e:'to make/craft',h:'親手做出來'},
+    {w:'圖案',e:'pattern/design',h:'圖形和花樣'},
+    {w:'平安',e:'safe/peaceful',h:'沒有危險，平平安安'},
+    {w:'目的地',e:'destination',h:'旅行要去的地方'},
+  ]},
+};
+
+// 40 fill-in questions (grammar-corrected)
+const FILL_IN = [
+  // CH01 熱鬧
+  {ch:'CH01',s:['花市裡十分','BLANK','，人們笑聲不斷。'],a:'熱鬧',pool:['熱鬧','漂亮','歡笑','迎接'],h:'很多人，很喧嘩',e:'The market is very lively.'},
+  {ch:'CH01',s:['運動會的場面十分','BLANK','。'],a:'熱鬧',pool:['熱鬧','漂亮','歡笑','迎接'],h:'很多人，很喧嘩',e:'The sports day scene is very lively.'},
+  // CH01 漂亮
+  {ch:'CH01',s:['花市裡有很多','BLANK','的花朵。'],a:'漂亮',pool:['漂亮','熱鬧','歡笑','迎接'],h:'好看，美麗',e:'There are many beautiful flowers.'},
+  {ch:'CH01',s:['她穿了一件很','BLANK','的裙子。'],a:'漂亮',pool:['漂亮','熱鬧','歡笑','迎接'],h:'好看，美麗',e:'She wore a very beautiful dress.'},
+  // CH01 歡笑
+  {ch:'CH01',s:['花市裡到處都是','BLANK','聲，大家都很開心。'],a:'歡笑',pool:['歡笑','熱鬧','漂亮','迎接'],h:'快樂地笑',e:'The market is filled with laughter.'},
+  {ch:'CH01',s:['運動會上，全班同學發出陣陣','BLANK','聲。'],a:'歡笑',pool:['歡笑','熱鬧','漂亮','迎接'],h:'快樂地笑',e:'The class burst into laughter.'},
+  // CH01 迎接
+  {ch:'CH01',s:['大家在門口','BLANK','新年的到來。'],a:'迎接',pool:['迎接','熱鬧','漂亮','歡笑'],h:'去見和接待',e:'Everyone welcomes the new year.'},
+  {ch:'CH01',s:['班主任在門口','BLANK','每位同學。'],a:'迎接',pool:['迎接','熱鬧','漂亮','歡笑'],h:'去見和接待',e:'The class teacher welcomes each student.'},
+  // CH01 恭喜
+  {ch:'CH01',s:['新年到了，大家互相說：「','BLANK','發財！」'],a:'恭喜',pool:['恭喜','熱鬧','漂亮','歡笑'],h:'向人表示高興',e:'Everyone says "Congratulations!"'},
+  {ch:'CH03',s:['小明考了第一名，媽媽','BLANK','他做得很好。'],a:'稱讚',pool:['稱讚','摺','耐心','完成'],h:'說別人做得好',e:'Mom praises him for doing well.'},
+  // CH02 害怕
+  {ch:'CH02',s:['年獸出現時，大家都很','BLANK','。'],a:'害怕',pool:['害怕','躲','慶祝','難過'],h:'感到危險，心裡緊張',e:'Everyone is scared when the beast appears.'},
+  {ch:'CH02',s:['小明第一次上台，心裡有點','BLANK','。'],a:'害怕',pool:['害怕','躲','慶祝','難過'],h:'感到危險，心裡緊張',e:'He is a little scared on stage.'},
+  // CH02 躲
+  {ch:'CH02',s:['聽到年獸的聲音，人們紛紛','BLANK','起來。'],a:'躲',pool:['躲','害怕','慶祝','難過'],h:'藏起來，不讓人看見',e:'People hide when they hear the beast.'},
+  {ch:'CH02',s:['下大雨了，大家趕快','BLANK','進屋子裡。'],a:'躲',pool:['躲','害怕','慶祝','難過'],h:'藏起來，不讓人看見',e:'Everyone hides inside during the rain.'},
+  // CH02 慶祝
+  {ch:'CH02',s:['年獸走後，人們走出來','BLANK','。'],a:'慶祝',pool:['慶祝','害怕','躲','難過'],h:'為好事而高興地慶賀',e:'People celebrate after the beast leaves.'},
+  {ch:'CH02',s:['考試結束了，同學們一起','BLANK','。'],a:'慶祝',pool:['慶祝','害怕','躲','難過'],h:'為好事而高興地慶賀',e:'Students celebrate after the exam.'},
+  // CH02 難過
+  {ch:'CH02',s:['小明不小心弄壞了玩具，心裡很','BLANK','。'],a:'難過',pool:['難過','害怕','躲','慶祝'],h:'心情不好，傷心',e:'He feels sad after breaking the toy.'},
+  {ch:'CH02',s:['聽到壞消息，媽媽的心情很','BLANK','。'],a:'難過',pool:['難過','害怕','躲','慶祝'],h:'心情不好，傷心',e:'Mom feels sad hearing bad news.'},
+  // CH02 刺眼
+  {ch:'CH02',s:['早上的太陽太','BLANK','，照得眼睛很痛。'],a:'刺眼',pool:['刺眼','害怕','躲','慶祝'],h:'光線太強，眼睛不舒服',e:'The morning sun is too glaring.'},
+  {ch:'CH02',s:['燈光太亮，小明覺得很','BLANK','。'],a:'刺眼',pool:['刺眼','害怕','躲','慶祝'],h:'光線太強，眼睛不舒服',e:'The bright light is dazzling.'},
+  // CH03 摺
+  {ch:'CH03',s:['老師教我們','BLANK','青蛙。'],a:'摺',pool:['摺','耐心','完成','跳'],h:'把紙折疊',e:'The teacher teaches us to fold frogs.'},
+  {ch:'CH03',s:['爸爸用紙','BLANK','了一架飛機給我。'],a:'摺',pool:['摺','耐心','完成','跳'],h:'把紙折疊',e:'Dad folded a paper plane for me.'},
+  // CH03 耐心
+  {ch:'CH03',s:['摺紙需要','BLANK','，不能急。'],a:'耐心',pool:['耐心','摺','完成','跳'],h:'慢慢做，不心急',e:'Paper folding needs patience.'},
+  {ch:'CH03',s:['老師','BLANK','地回答同學的問題。'],a:'耐心',pool:['耐心','摺','完成','跳'],h:'慢慢做，不心急',e:'The teacher patiently answers questions.'},
+  // CH03 完成
+  {ch:'CH03',s:['彬彬終於','BLANK','出一隻會跳的小青蛙！'],a:'摺',pool:['摺','完成','耐心','跳'],h:'把紙折疊',e:'Bin Bin finally folded a jumping frog.'},
+  {ch:'CH03',s:['我花了一個小時','BLANK','這幅畫。'],a:'完成',pool:['完成','摺','耐心','跳'],h:'做好，做完',e:'I spent an hour finishing this painting.'},
+  // CH03 跳
+  {ch:'CH03',s:['青蛙放在桌上，輕輕一按就會','BLANK','。'],a:'跳',pool:['跳','摺','耐心','完成'],h:'用腳彈起來',e:'The frog jumps with a gentle press.'},
+  {ch:'CH03',s:['小明聽到好消息，高興地','BLANK','起來。'],a:'跳',pool:['跳','摺','耐心','完成'],h:'用腳彈起來',e:'He jumped for joy at the good news.'},
+  // CH03 稱讚
+  {ch:'CH03',s:['老師','BLANK','小華說摺得很好。'],a:'稱讚',pool:['稱讚','摺','耐心','完成'],h:'說別人做得好',e:'The teacher praises Xiahua.'},
+  {ch:'CH03',s:['媽媽','BLANK','弟弟很努力。'],a:'稱讚',pool:['稱讚','摺','耐心','完成'],h:'說別人做得好',e:'Mom praises the younger brother.'},
+  // CH04 興奮
+  {ch:'CH04',s:['聽說下星期去旅行，小明很','BLANK','。'],a:'興奮',pool:['興奮','製作','圖案','平安'],h:'心情非常激動，很期待',e:'He is excited about the trip.'},
+  {ch:'CH04',s:['生日派對要開始了，小紅十分','BLANK','。'],a:'興奮',pool:['興奮','製作','圖案','平安'],h:'心情非常激動，很期待',e:'She is very excited for the party.'},
+  // CH04 製作
+  {ch:'CH04',s:['小明親手','BLANK','了一份禮物給爸爸。'],a:'製作',pool:['製作','興奮','圖案','平安'],h:'親手做出來',e:'He handmade a gift for dad.'},
+  {ch:'CH04',s:['美術課上，我們','BLANK','了賀卡。'],a:'製作',pool:['製作','興奮','圖案','平安'],h:'親手做出來',e:'We made greeting cards in art class.'},
+  // CH04 圖案
+  {ch:'CH04',s:['禮物上畫了很多漂亮的','BLANK','。'],a:'圖案',pool:['圖案','興奮','製作','平安'],h:'圖形和花樣',e:'There are beautiful patterns on the gift.'},
+  {ch:'CH04',s:['這件衣服上有美麗的花','BLANK','。'],a:'圖案',pool:['圖案','興奮','製作','平安'],h:'圖形和花樣',e:'This shirt has a beautiful floral design.'},
+  // CH04 平安
+  {ch:'CH04',s:['飛機平穩降落，全班','BLANK','抵達。'],a:'平安',pool:['平安','興奮','製作','圖案'],h:'沒有危險，平平安安',e:'The class arrived safely.'},
+  {ch:'CH04',s:['媽媽每天提醒我：「要','BLANK','回家！」'],a:'平安',pool:['平安','興奮','製作','圖案'],h:'沒有危險，平平安安',e:'Mom reminds me every day to come home safely.'},
+  // CH04 目的地
+  {ch:'CH04',s:['旅行的','BLANK','是日本東京。'],a:'目的地',pool:['目的地','興奮','製作','圖案'],h:'旅行要去的地方',e:'The destination is Tokyo, Japan.'},
+  {ch:'CH04',s:['飛機會載我們到達','BLANK','。'],a:'目的地',pool:['目的地','興奮','製作','圖案'],h:'旅行要去的地方',e:'The plane will take us to the destination.'},
+];
+
+const SENTENCES = [
+  // CH01
+  {ch:'CH01',words:['花市','裡','十分','熱鬧','。'],correct:'花市裡十分熱鬧。',en:'The flower market is very lively.'},
+  {ch:'CH01',words:['媽媽','帶','我','去','逛','花市','。'],correct:'媽媽帶我去逛花市。',en:'Mom took me to visit the flower market.'},
+  {ch:'CH01',words:['花朵','的','顏色','十分','漂亮','。'],correct:'花朵的顏色十分漂亮。',en:'The colours of the flowers are very beautiful.'},
+  {ch:'CH01',words:['大家','互相','說：','「恭喜','發財！」'],correct:'大家互相說：「恭喜發財！」',en:'Everyone wishes each other good fortune.'},
+  // CH02
+  {ch:'CH02',words:['人們','都','很','害怕','年獸','。'],correct:'人們都很害怕年獸。',en:'People are all afraid of the beast.'},
+  {ch:'CH02',words:['大家','紛紛','躲','進','屋子','裡','。'],correct:'大家紛紛躲進屋子裡。',en:'Everyone hides in their houses.'},
+  {ch:'CH02',words:['年獸','走後','，','人們','出來','慶祝','。'],correct:'年獸走後，人們出來慶祝。',en:'After the beast left, people celebrated.'},
+  {ch:'CH02',words:['刺眼','的','紅色','讓','年獸','很','害怕','。'],correct:'刺眼的紅色讓年獸很害怕。',en:'The glaring red colour scares the beast.'},
+  // CH03
+  {ch:'CH03',words:['哥哥','耐心','地','教','彬彬','摺','青蛙','。'],correct:'哥哥耐心地教彬彬摺青蛙。',en:'The older brother patiently taught Bin Bin to fold frogs.'},
+  {ch:'CH03',words:['我','終於','完成','了','一隻','小青蛙','。'],correct:'我終於完成了一隻小青蛙。',en:'I finally finished making a little frog.'},
+  {ch:'CH03',words:['青蛙','輕輕','一按','就會','跳','起來','。'],correct:'青蛙輕輕一按就會跳起來。',en:'The frog jumps with a gentle press.'},
+  {ch:'CH03',words:['哥哥','稱讚','彬彬','摺','得','很好','。'],correct:'哥哥稱讚彬彬摺得很好。',en:'The older brother praised Bin Bin for folding well.'},
+  // CH04
+  {ch:'CH04',words:['我','很','興奮','地','製作','禮物','。'],correct:'我很興奮地製作禮物。',en:'I make the gift very excitedly.'},
+  {ch:'CH04',words:['禮物','上','有','美麗的','圖案','。'],correct:'禮物上有美麗的圖案。',en:'There is a beautiful pattern on the gift.'},
+  {ch:'CH04',words:['去旅行','，','全班','同學','都','很','興奮','。'],correct:'去旅行，全班同學都很興奮。',en:'Going on a trip, the whole class is excited.'},
+  {ch:'CH04',words:['旅行的','目的地','是','日本','。'],correct:'旅行的目的地是日本。',en:'The travel destination is Japan.'},
+];
+
+// 22 punctuation questions — all grammatically sound
+const PUNCT_QS = [
+  // Sentence-final
+  {text:['你喜歡花市嗎','___'],slots:[{pos:1,ans:'？'}],hint:'問句句末用「？」'},
+  {text:['花市真漂亮','___'],slots:[{pos:1,ans:'！'}],hint:'感歎句用「！」'},
+  {text:['這份禮物是誰送的','___'],slots:[{pos:1,ans:'？'}],hint:'問句句末用「？」'},
+  {text:['你摺好了嗎','___'],slots:[{pos:1,ans:'？'}],hint:'問句句末用「？」'},
+  {text:['哇','___','青蛙真的跳起來了','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'驚喜感歎用「！」'},
+  {text:['新年快樂','___','恭喜發財','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'感歎句用「！」'},
+  // Comma + period
+  {text:['花市很熱鬧','___','人們笑聲不斷','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'停頓用「，」，句末用「。」'},
+  {text:['今天天氣晴朗','___','我們去公園玩吧','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'！'}],hint:'停頓用「，」，感歎用「！」'},
+  {text:['小華完成了作品','___','老師很高興','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'停頓用「，」，句末用「。」'},
+  {text:['年獸來了','___','大家快躲起來','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'驚歎句用「！」'},
+  // Enumeration 、
+  {text:['花市裡有菊花','___','玫瑰花','___','水仙花','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉事物用「、」，句末用「。」'},
+  {text:['年獸怕紅色','___','響聲','___','強光','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉三樣東西用「、」分隔'},
+  {text:['書包裡有課本','___','文具','___','飯盒','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉物品用「、」'},
+  // Colon standalone
+  {text:['老師宣布','___','___','今天下午有運動會','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'！'},{pos:5,ans:'」'}],hint:'宣布後用「：」，說話內容用引號「「」」包圍，感歎用「！」'},
+  {text:['媽媽問','___','___','你今天開心嗎','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'？'},{pos:5,ans:'」'}],hint:'說話前用「：」，引號「」包圍說話，問句用「？」'},
+  // Quotation marks 「」 — colon always static in text segment
+  {text:['媽媽說：','___','今天花市真漂亮。','___'],slots:[{pos:1,ans:'「'},{pos:3,ans:'」'}],hint:'說話內容用引號「」包圍'},
+  {text:['老師說：','___','請大家安靜','___','___'],slots:[{pos:1,ans:'「'},{pos:3,ans:'。'},{pos:4,ans:'」'}],hint:'引號「」包圍說話，陳述句用「。」'},
+  {text:['爸爸說：','___','你真棒','___','___'],slots:[{pos:1,ans:'「'},{pos:3,ans:'！'},{pos:4,ans:'」'}],hint:'引號「」包圍說話，感歎用「！」'},
+  {text:['小明問：','___','這樣摺對嗎','___','___'],slots:[{pos:1,ans:'「'},{pos:3,ans:'？'},{pos:4,ans:'」'}],hint:'引號「」包圍問句，用「？」'},
+  {text:['爸爸問：','___','你給我甚麼禮物','___','___'],slots:[{pos:1,ans:'「'},{pos:3,ans:'？'},{pos:4,ans:'」'}],hint:'引號「」包圍說話，問句用「？」'},
+  // Mixed
+  {text:['圖書館裡很安靜','___','大家都在看書','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'停頓用「，」，陳述句句末用「。」'},
+  {text:['小紅問：','___','你喜歡哪種花','___','___'],slots:[{pos:1,ans:'「'},{pos:3,ans:'？'},{pos:4,ans:'」'}],hint:'引號「」包圍問句'},
+];
+
+const MEASURE_QS = [
+  {s:['我買了一','___','魚。'],a:'條',opts:['條','隻','個','朵'],e:'🐟'},
+  {s:['花園裡有三','___','貓。'],a:'隻',opts:['隻','條','個','朵'],e:'🐱'},
+  {s:['媽媽送了我一','___','花。'],a:'朵',opts:['朵','條','隻','個'],e:'🌹'},
+  {s:['我有兩','___','書。'],a:'本',opts:['本','張','個','條'],e:'📚'},
+  {s:['桌上有一','___','紙。'],a:'張',opts:['張','本','隻','條'],e:'📄'},
+  {s:['操場上有一','___','小朋友。'],a:'個',opts:['個','隻','朵','條'],e:'🧒'},
+  {s:['媽媽準備了一','___','禮物。'],a:'份',opts:['份','個','張','條'],e:'🎁'},
+  {s:['公園裡有一','___','大樹。'],a:'棵',opts:['棵','條','隻','張'],e:'🌳'},
+  {s:['我看見一','___','蝴蝶。'],a:'隻',opts:['隻','條','個','朵'],e:'🦋'},
+  {s:['老師拿了一','___','信封。'],a:'個',opts:['個','張','條','隻'],e:'✉️'},
+  {s:['小明用一','___','鉛筆寫字。'],a:'枝',opts:['枝','本','張','條'],e:'✏️'},
+  {s:['樹上有兩','___','小鳥。'],a:'隻',opts:['隻','個','條','朵'],e:'🐦'},
+  {s:['我吃了一','___','蘋果。'],a:'個',opts:['個','條','隻','朵'],e:'🍎'},
+  {s:['小明有一','___','書包。'],a:'個',opts:['個','張','本','隻'],e:'🎒'},
+  {s:['媽媽買了一','___','橙。'],a:'個',opts:['個','條','隻','朵'],e:'🍊'},
+  {s:['爸爸買了一','___','報紙。'],a:'份',opts:['份','張','本','條'],e:'📰'},
+  {s:['老師給我們一','___','零食。'],a:'包',opts:['包','份','個','張'],e:'🍪'},
+  {s:['花瓶裡有五','___','玫瑰花。'],a:'朵',opts:['朵','條','棵','個'],e:'🌹'},
+  {s:['公園裡有一','___','小路。'],a:'條',opts:['條','棵','個','朵'],e:'🛤️'},
+  {s:['我有一','___','日記簿。'],a:'本',opts:['本','張','份','條'],e:'📓'},
+  {s:['老師拿出一','___','地圖。'],a:'張',opts:['張','本','份','條'],e:'🗺️'},
+  {s:['媽媽送我一','___','手帕。'],a:'條',opts:['條','張','本','隻'],e:'🧣'},
+  {s:['草地上有一','___','兔子。'],a:'隻',opts:['隻','個','條','朵'],e:'🐰'},
+  {s:['我看見一','___','青蛙。'],a:'隻',opts:['隻','條','個','棵'],e:'🐸'},
+  {s:['小花送我一','___','糖果。'],a:'粒',opts:['粒','條','隻','個'],e:'🍬'},
+  {s:['媽媽拿了一','___','水。'],a:'杯',opts:['杯','條','個','隻'],e:'🥤'},
+  {s:['花園裡有一','___','蜜蜂。'],a:'隻',opts:['隻','朵','個','條'],e:'🐝'},
+  {s:['老師給我一','___','貼紙。'],a:'張',opts:['張','個','條','隻'],e:'⭐'},
+  {s:['爸爸送我一','___','風箏。'],a:'個',opts:['個','條','隻','張'],e:'🪁'},
+  {s:['我喝了一','___','果汁。'],a:'杯',opts:['杯','條','個','隻'],e:'🍹'},
+];
+
+const READINGS = [
+  {title:'花市的早晨',ch:'CH01',
+   text:'新年快到了，媽媽帶小明去逛花市。花市裡人來人往，十分熱鬧。到處都是漂亮的花朵，有紅的、黃的、粉紅的，十分好看。小明很開心，一路上有說有笑。他們買了一束花，準備回家慶祝新年。在回家的路上，他們遇見了鄰居，大家互相說：「恭喜發財！」',
+   qs:[
+     {type:'mc',q:'花市裡有甚麼？',opts:['只有人','只有食物','漂亮的花朵','很多玩具'],ans:2},
+     {type:'mc',q:'小明和媽媽的心情怎樣？',opts:['難過','害怕','無聊','開心'],ans:3},
+     {type:'mc',q:'花市人來人往，十分___。',opts:['熱鬧','害怕','完成','興奮'],ans:0},
+     {type:'mc',q:'大家互相說：「___發財！」',opts:['恭喜','稱讚','慶祝','迎接'],ans:0},
+   ]},
+  {title:'年獸的故事',ch:'CH02',
+   text:'很久以前，每到新年，一隻叫「年」的怪獸就會出來。人們都很害怕，紛紛躲進屋子裡。後來，一位老人發現年獸怕紅色和響聲。於是人們貼上紅紙，放起鞭炮，年獸看到刺眼的紅色，聽到轟隆的聲音，嚇得跑走了。人們很高興，走出來慶祝，再也不難過了。',
+   qs:[
+     {type:'mc',q:'「年」是甚麼？',opts:['一個小孩','一隻怪獸','一位老人','一朵花'],ans:1},
+     {type:'mc',q:'年獸怕甚麼？',opts:['水','藍色','紅色和響聲','黑暗'],ans:2},
+     {type:'mc',q:'人們都很___，躲進屋子裡。',opts:['興奮','難過','害怕','刺眼'],ans:2},
+     {type:'mc',q:'年獸跑走後，人們走出來___。',opts:['躲','慶祝','害怕','跳'],ans:1},
+   ]},
+  {title:'摺紙的快樂',ch:'CH03',
+   text:'今天視藝課，老師教大家摺紙青蛙，可是彬彬沒有完成。回家後，哥哥關心地問：「怎麼不開心呢？」彬彬說了原因，哥哥便說：「不要急，我教你！」哥哥很有耐心，一步一步地教彬彬摺。摺了好久，彬彬終於摺出一隻會跳的小青蛙！他把青蛙放在桌上，輕輕一按，青蛙就跳起來了。哥哥稱讚彬彬學得很快，彬彬聽了非常開心。',
+   qs:[
+     {type:'mc',q:'是誰耐心地教彬彬摺青蛙？',opts:['爸爸','媽媽','哥哥','老師'],ans:2},
+     {type:'mc',q:'彬彬的青蛙放在桌上會怎樣？',opts:['睡覺','游水','跳起來','唱歌'],ans:2},
+     {type:'mc',q:'摺紙需要___，不能急。',opts:['害怕','耐心','圖案','歡笑'],ans:1},
+     {type:'mc',q:'哥哥___彬彬學得很快。',opts:['迎接','稱讚','躲','完成'],ans:1},
+   ]},
+  {title:'送給爸爸的禮物',ch:'CH04',
+   text:'父親節快到了，哥哥打算送爸爸一份禮物。他對晶晶說：「爸爸常常到外地工作，我們做一隻漂亮的小飛機送給他吧！」晶晶覺得這個主意好極了。哥哥用紙板製作飛機，晶晶用顏色筆畫上美麗的圖案。父親節那天，他們興奮地把小飛機送給爸爸。哥哥說：「它會載您到達目的地！」晶晶說：「它還會接您平安回家！」爸爸收下禮物，摸摸他們的頭，笑說：「謝謝！這是我收到最好的禮物！」',
+   qs:[
+     {type:'mc',q:'哥哥和晶晶送爸爸甚麼禮物？',opts:['一張卡','一個蛋糕','一隻紙飛機','一束花'],ans:2},
+     {type:'mc',q:'誰在飛機上畫美麗的圖案？',opts:['爸爸','哥哥','晶晶','媽媽'],ans:2},
+     {type:'mc',q:'父親節那天，他們___地送禮物給爸爸。',opts:['興奮','害怕','難過','耐心'],ans:0},
+     {type:'mc',q:'小飛機會載爸爸到達___。',opts:['目的地','圖案','製作','平安'],ans:0},
+   ]},
+  {title:'學校運動會',ch:'CH01',
+   text:'今天學校舉行運動會，操場上十分熱鬧。同學們穿上運動服，有的跑步，有的跳繩，有的玩接力賽。小紅的班奪得第一名，全班同學都發出陣陣歡笑聲，大家緊緊抱在一起。老師站在旁邊，開心地稱讚說：「你們真棒！」小紅覺得今天是最開心的一天。',
+   qs:[
+     {type:'mc',q:'運動會在哪裡舉行？',opts:['課室','操場','圖書館','飯堂'],ans:1},
+     {type:'mc',q:'小紅的班得了甚麼名次？',opts:['第二名','第三名','第一名','沒有名次'],ans:2},
+     {type:'mc',q:'操場上十分___，同學們玩得很開心。',opts:['漂亮','刺眼','害怕','熱鬧'],ans:3},
+     {type:'mc',q:'全班同學都發出陣陣___聲。',opts:['歡笑','慶祝','難過','興奮'],ans:0},
+   ]},
+  {title:'生日派對',ch:'CH04',
+   text:'今天是小明的生日。媽媽幫他準備了一個生日派對，請了很多同學來家裡。同學們帶來了漂亮的禮物，有書本、玩具、還有文具。小明興奮地打開禮物，臉上掛著笑容。大家一起吃蛋糕，唱生日歌，玩得非常開心。這是小明最難忘的一個生日。',
+   qs:[
+     {type:'mc',q:'誰幫小明準備生日派對？',opts:['爸爸','老師','媽媽','同學'],ans:2},
+     {type:'mc',q:'同學們帶來的禮物有甚麼？',opts:['食物和玩具','書本和玩具','花朵和文具','蛋糕和花'],ans:1},
+     {type:'mc',q:'小明___地打開禮物。',opts:['興奮','難過','害怕','耐心'],ans:0},
+     {type:'mc',q:'同學們帶來很多漂亮的___。',opts:['禮物','圖案','目的地','製作'],ans:0},
+   ]},
+  {title:'颱風天',ch:'CH02延伸',
+   text:'颱風來了，外面風很大，雨也很大。小明和爸爸媽媽都待在家裡，不能出去。外面的樹被風吹得搖搖晃晃，小明看了有點害怕。媽媽說：「別怕，我們在家裡很安全。」爸爸說：「颱風過後，我們一起去公園慶祝！」小明聽了，不再難過了。',
+   qs:[
+     {type:'mc',q:'颱風天小明在哪裡？',opts:['學校','公園','圖書館','家裡'],ans:3},
+     {type:'mc',q:'小明看見外面的樹怎樣了？',opts:['倒下來','搖搖晃晃','很漂亮','不動'],ans:1},
+     {type:'mc',q:'小明看了外面的樹，有點___。',opts:['興奮','害怕','熱鬧','漂亮'],ans:1},
+     {type:'mc',q:'爸爸說颱風過後要去公園___。',opts:['躲','慶祝','難過','刺眼'],ans:1},
+   ]},
+  {title:'新學期的第一天',ch:'CH01',
+   text:'今天是新學期的第一天，小明背著新書包去上學。學校的走廊佈置得漂亮，到處都是鮮艷的圖案。班主任站在門口迎接每一位同學，面帶笑容。小明走進課室，看見很多新同學，大家互相打招呼，氣氛十分熱鬧。老師說：「希望這個學期大家都很開心！」',
+   qs:[
+     {type:'mc',q:'老師在哪裡迎接同學？',opts:['課室裡','操場上','門口','走廊'],ans:2},
+     {type:'mc',q:'課室的氣氛怎樣？',opts:['安靜','害怕','熱鬧','難過'],ans:2},
+     {type:'mc',q:'走廊上到處都是鮮艷的___。',opts:['圖案','禮物','目的地','製作'],ans:0},
+     {type:'mc',q:'老師站在門口___每一位同學。',opts:['害怕','迎接','躲','完成'],ans:1},
+   ]},
+  {title:'公園的假日',ch:'CH03延伸',
+   text:'星期日，天氣晴朗，小華和家人去公園玩。公園裡有很多花，紅的、黃的、紫的，非常漂亮。小華和弟弟在草地上跑來跑去，玩得很開心。爸爸很有耐心地教小華放風箏。風箏飛上了天空，小華開心地跳起來，大聲說：「飛起來了！飛起來了！」',
+   qs:[
+     {type:'mc',q:'小華和誰去公園？',opts:['老師','朋友','家人','同學'],ans:2},
+     {type:'mc',q:'風箏飛上了天空，小華怎樣？',opts:['哭了','害怕了','生氣了','開心地跳起來'],ans:3},
+     {type:'mc',q:'公園裡的花非常___。',opts:['熱鬧','難過','刺眼','漂亮'],ans:3},
+     {type:'mc',q:'爸爸很有___地教小華放風箏。',opts:['興奮','耐心','慶祝','歡笑'],ans:1},
+   ]},
+  {title:'圖書館的下午',ch:'CH02延伸',
+   text:'星期三下午，小明跟媽媽去圖書館。圖書館裡很安靜，大家都在認真看書。小明找到一本關於動物的書，裡面有很多有趣的圖案，非常漂亮。他耐心地把書看完，還做了筆記。離開前，媽媽問：「你喜歡今天嗎？」小明點點頭說：「我喜歡！我下次還想來！」',
+   qs:[
+     {type:'mc',q:'小明在圖書館找到甚麼書？',opts:['關於植物的','關於動物的','關於歷史的','關於料理的'],ans:1},
+     {type:'mc',q:'圖書館裡的氣氛怎樣？',opts:['熱鬧','興奮','安靜','難過'],ans:2},
+     {type:'mc',q:'小明___地把書看完，還做了筆記。',opts:['害怕','興奮','歡笑','耐心'],ans:3},
+     {type:'mc',q:'書裡有很多有趣的___，非常漂亮。',opts:['目的地','禮物','圖案','製作'],ans:2},
+   ]},
+];
+
+function loadP2Data(){
+  const p2Vocab={
+    CH01:{label:'任務小隊',emoji:'🕵️',cls:'ch1',words:[
+      {w:'任務',e:'task/mission',h:'要完成的工作'},
+      {w:'悄悄',e:'quietly',h:'不出聲地做'},
+      {w:'辦法',e:'method/solution',h:'解決事情的方法'},
+      {w:'漫畫',e:'comic',h:'有圖有字的故事書'},
+      {w:'集中',e:'to concentrate',h:'專心做一件事'},
+      {w:'特別',e:'special',h:'不普通，很不同'},
+      {w:'東張西望',e:'look around',h:'到處看，不專心'},
+      {w:'談笑',e:'chat and laugh',h:'一邊說話一邊笑'},
+      {w:'頑皮',e:'naughty/playful',h:'愛玩，有時不聽話'},
+      {w:'出色',e:'outstanding',h:'做得很好'}
+    ]},
+    CH02:{label:'語重心長',emoji:'🧭',cls:'ch2',words:[
+      {w:'複合',e:'compound',h:'兩個或以上合在一起'},
+      {w:'鑄造',e:'to cast/make',h:'用材料造成物件'},
+      {w:'語重心長',e:'earnest advice',h:'很認真地勸告'},
+      {w:'不明白',e:'not understand',h:'不知道意思'},
+      {w:'取',e:'to take/get',h:'拿起或拿走'},
+      {w:'行動',e:'action',h:'開始去做'},
+      {w:'不禁',e:'cannot help',h:'忍不住'},
+      {w:'重新',e:'again/anew',h:'再做一次'},
+      {w:'道歉',e:'to apologise',h:'做錯後說對不起'},
+      {w:'錯誤',e:'mistake',h:'不正確的地方'}
+    ]},
+    CH05:{label:'陌生的面孔',emoji:'🤝',cls:'ch3',words:[
+      {w:'泡麵',e:'instant noodles',h:'用熱水泡來吃的麵'},
+      {w:'陌生',e:'unfamiliar',h:'沒有見過，不熟悉'},
+      {w:'面孔',e:'face',h:'人的臉'},
+      {w:'擁抱',e:'hug',h:'用雙手抱住'},
+      {w:'傳送',e:'to send/deliver',h:'把東西送到別處'},
+      {w:'輕快',e:'brisk/cheerful',h:'又輕鬆又快'},
+      {w:'參加',e:'to join',h:'加入活動'},
+      {w:'拒絕',e:'to refuse',h:'不接受'},
+      {w:'勇敢',e:'brave',h:'不怕困難'},
+      {w:'立即',e:'immediately',h:'馬上'}
+    ]},
+    CH06:{label:'活動事項',emoji:'🏁',cls:'ch4',words:[
+      {w:'領隊',e:'team leader',h:'帶領隊伍的人'},
+      {w:'事項',e:'matters/items',h:'要注意的事情'},
+      {w:'甜圈',e:'doughnut',h:'圓圈形的甜點'},
+      {w:'額頭',e:'forehead',h:'臉上眉毛以上的部分'},
+      {w:'宣布',e:'to announce',h:'公開告訴大家'},
+      {w:'注意',e:'to pay attention',h:'留心看或聽'},
+      {w:'開始',e:'to begin',h:'事情的起頭'},
+      {w:'大功告成',e:'successfully done',h:'重要的事完成了'},
+      {w:'滿足',e:'satisfied',h:'覺得夠了，很開心'},
+      {w:'搖擺',e:'to sway',h:'左右擺動'}
+    ]},
+    CH07:{label:'公園設施',emoji:'🛝',cls:'ch1',words:[
+      {w:'滑梯',e:'slide',h:'可以滑下來的遊樂設施'},
+      {w:'長廊',e:'corridor',h:'長長的通道'},
+      {w:'地毯',e:'carpet',h:'鋪在地上的厚布'},
+      {w:'怡人',e:'pleasant',h:'令人舒服'},
+      {w:'訓練',e:'training',h:'反覆練習'},
+      {w:'滾動',e:'to roll',h:'轉着向前走'},
+      {w:'設施',e:'facilities',h:'給人使用的設備'},
+      {w:'攜帶',e:'to carry',h:'帶在身上'},
+      {w:'環保',e:'eco-friendly',h:'保護環境'}
+    ]},
+    CH08:{label:'安全過路',emoji:'🚦',cls:'ch2',words:[
+      {w:'行人道',e:'pavement',h:'行人走的路'},
+      {w:'馬路',e:'road',h:'車輛行駛的路'},
+      {w:'急促',e:'hurried',h:'又快又急'},
+      {w:'閃亮',e:'shiny',h:'發出亮光'},
+      {w:'推車',e:'stroller/cart',h:'可以推着走的車'},
+      {w:'秒速',e:'very fast',h:'速度很快'},
+      {w:'共享',e:'to share',h:'一起使用'},
+      {w:'移動',e:'to move',h:'改變位置'},
+      {w:'播放',e:'to play/broadcast',h:'把聲音或影片放出來'}
+    ]},
+    CH09:{label:'守衛與智慧',emoji:'🛡️',cls:'ch3',words:[
+      {w:'守衛',e:'guard',h:'保護地方的人'},
+      {w:'巡邏',e:'to patrol',h:'四處查看安全'},
+      {w:'機會',e:'chance',h:'可以做事的時候'},
+      {w:'忽然',e:'suddenly',h:'事情來得很快'},
+      {w:'疑惑',e:'puzzled',h:'心裡不明白'},
+      {w:'辦法',e:'solution',h:'解決問題的方法'},
+      {w:'說服',e:'to persuade',h:'用道理叫人同意'},
+      {w:'安排',e:'to arrange',h:'預先整理好'},
+      {w:'留意',e:'to notice',h:'小心看或聽'}
+    ]},
+    CH10:{label:'醒悟與笑聲',emoji:'💡',cls:'ch4',words:[
+      {w:'勝負',e:'win or lose',h:'比賽的結果'},
+      {w:'覺醒',e:'to realise',h:'明白過來'},
+      {w:'彩霞',e:'rosy clouds',h:'天空彩色的雲'},
+      {w:'急救包',e:'first-aid kit',h:'放急救用品的包'},
+      {w:'清毒',e:'disinfect',h:'清潔傷口防止感染'},
+      {w:'掌聲',e:'applause',h:'拍手的聲音'},
+      {w:'跌倒',e:'fall down',h:'站不穩而倒下'},
+      {w:'趕緊',e:'quickly',h:'馬上去做'},
+      {w:'突破',e:'breakthrough',h:'有新的進步'},
+      {w:'不異笑',e:'unusual laugh',h:'特別的笑聲'}
+    ]}
+  };
+  const p2Fill=[
+    {ch:'CH01',s:['老師交給我們一項重要的','BLANK','。'],a:'任務',pool:['任務','漫畫','談笑','頑皮'],h:'要完成的工作',e:'The teacher gave us an important task.'},
+    {ch:'CH01',s:['妹妹怕吵醒爸爸，便','BLANK','地走出房間。'],a:'悄悄',pool:['悄悄','集中','特別','出色'],h:'不出聲地做',e:'She walked out quietly.'},
+    {ch:'CH01',s:['遇到困難時，我們要想','BLANK','解決。'],a:'辦法',pool:['辦法','任務','漫畫','頑皮'],h:'解決事情的方法',e:'We need a solution.'},
+    {ch:'CH01',s:['弟弟看','BLANK','時常常笑出聲來。'],a:'漫畫',pool:['漫畫','任務','談笑','集中'],h:'有圖有字的故事書',e:'He laughs while reading comics.'},
+    {ch:'CH01',s:['溫習時要','BLANK','精神，不能東張西望。'],a:'集中',pool:['集中','談笑','特別','頑皮'],h:'專心做一件事',e:'Concentrate when revising.'},
+    {ch:'CH01',s:['這份生日禮物十分','BLANK','，我會好好保存。'],a:'特別',pool:['特別','出色','悄悄','漫畫'],h:'不普通，很不同',e:'This gift is special.'},
+    {ch:'CH01',s:['上課時不要','BLANK','，要留心聽講。'],a:'東張西望',pool:['東張西望','談笑','集中','出色'],h:'到處看，不專心',e:'Do not look around in class.'},
+    {ch:'CH01',s:['同學們在操場上','BLANK','，氣氛很輕鬆。'],a:'談笑',pool:['談笑','悄悄','任務','頑皮'],h:'一邊說話一邊笑',e:'Students chatted and laughed.'},
+    {ch:'CH02',s:['校長','BLANK','地提醒我們要誠實。'],a:'語重心長',pool:['語重心長','重新','不禁','錯誤'],h:'很認真地勸告',e:'The principal gave earnest advice.'},
+    {ch:'CH02',s:['我','BLANK','這道題目，便請老師再講一次。'],a:'不明白',pool:['不明白','同意','道歉','行動'],h:'不知道意思',e:'I do not understand this question.'},
+    {ch:'CH02',s:['做錯事後，哥哥主動向媽媽','BLANK','。'],a:'道歉',pool:['道歉','同意','取','鑄造'],h:'做錯後說對不起',e:'He apologised to Mum.'},
+    {ch:'CH02',s:['計劃失敗了，我們決定','BLANK','開始。'],a:'重新',pool:['重新','不禁','複合','錯誤'],h:'再做一次',e:'We decided to start again.'},
+    {ch:'CH02',s:['聽到妹妹的笑話，大家都','BLANK','笑了。'],a:'不禁',pool:['不禁','行動','取','鑄造'],h:'忍不住',e:'Everyone could not help laughing.'},
+    {ch:'CH02',s:['知道問題後，我們要立即','BLANK','。'],a:'行動',pool:['行動','同意','道歉','重新'],h:'開始去做',e:'We must take action.'},
+    {ch:'CH05',s:['街上有很多','BLANK','的面孔，我有點緊張。'],a:'陌生',pool:['陌生','輕快','勇敢','立即'],h:'沒有見過，不熟悉',e:'There were many unfamiliar faces.'},
+    {ch:'CH05',s:['媽媽給我一個溫暖的','BLANK','。'],a:'擁抱',pool:['擁抱','泡麵','面孔','傳送'],h:'用雙手抱住',e:'Mum gave me a hug.'},
+    {ch:'CH05',s:['老師鼓勵我們','BLANK','朗誦比賽。'],a:'參加',pool:['參加','拒絕','傳送','立即'],h:'加入活動',e:'The teacher encouraged us to join.'},
+    {ch:'CH05',s:['小文很','BLANK','，敢在台上說故事。'],a:'勇敢',pool:['勇敢','陌生','輕快','泡麵'],h:'不怕困難',e:'Xiaowen is brave.'},
+    {ch:'CH05',s:['聽到警鐘後，同學們','BLANK','排隊離開。'],a:'立即',pool:['立即','拒絕','擁抱','面孔'],h:'馬上',e:'Students lined up immediately.'},
+    {ch:'CH06',s:['出發前，','BLANK','向大家講解路線。'],a:'領隊',pool:['領隊','事項','額頭','甜圈'],h:'帶領隊伍的人',e:'The leader explained the route.'},
+    {ch:'CH06',s:['老師把旅行的注意','BLANK','寫在白板上。'],a:'事項',pool:['事項','宣布','開始','滿足'],h:'要注意的事情',e:'The teacher wrote the matters down.'},
+    {ch:'CH06',s:['校長在禮堂','BLANK','比賽結果。'],a:'宣布',pool:['宣布','注意','搖擺','開始'],h:'公開告訴大家',e:'The principal announced the results.'},
+    {ch:'CH06',s:['聽講時要','BLANK','，不要和同學說話。'],a:'注意',pool:['注意','滿足','甜圈','額頭'],h:'留心看或聽',e:'Pay attention while listening.'},
+    {ch:'CH06',s:['經過一星期練習，壁報終於','BLANK','。'],a:'大功告成',pool:['大功告成','開始','宣布','搖擺'],h:'重要的事完成了',e:'The display board was finally done.'},
+    {ch:'CH07',s:['公園的新','BLANK','吸引了很多小朋友。'],a:'設施',pool:['設施','滑梯','長廊','環保'],h:'給人使用的設備',e:'The new facilities attracted children.'},
+    {ch:'CH07',s:['我們要自備水樽，做個','BLANK','的學生。'],a:'環保',pool:['環保','怡人','滾動','訓練'],h:'保護環境',e:'Be eco-friendly students.'},
+    {ch:'CH07',s:['妹妹坐在','BLANK','上，開心地滑下來。'],a:'滑梯',pool:['滑梯','地毯','設施','長廊'],h:'可以滑下來的遊樂設施',e:'She slid down the slide.'},
+    {ch:'CH08',s:['過馬路前，我們要站在','BLANK','旁等候。'],a:'行人道',pool:['行人道','馬路','推車','閃亮'],h:'行人走的路',e:'Wait by the pavement.'},
+    {ch:'CH08',s:['救護車發出','BLANK','的聲音，大家立刻讓路。'],a:'急促',pool:['急促','閃亮','移動','共享'],h:'又快又急',e:'The ambulance made urgent sounds.'},
+    {ch:'CH08',s:['螢幕上','BLANK','着安全短片。'],a:'播放',pool:['播放','移動','共享','秒速'],h:'把聲音或影片放出來',e:'The screen played a safety video.'},
+    {ch:'CH09',s:['保安員在校門口','BLANK','，保護同學安全。'],a:'守衛',pool:['守衛','巡邏','安排','留意'],h:'保護地方的人',e:'The guard kept watch.'},
+    {ch:'CH09',s:['姐姐用道理','BLANK','弟弟先完成家課。'],a:'說服',pool:['說服','疑惑','機會','辦法'],h:'用道理叫人同意',e:'She persuaded her brother.'},
+    {ch:'CH09',s:['天色','BLANK','變暗，我們趕快回家。'],a:'忽然',pool:['忽然','安排','巡邏','留意'],h:'事情來得很快',e:'The sky suddenly darkened.'},
+    {ch:'CH10',s:['運動會上，大家都不太在意','BLANK','。'],a:'勝負',pool:['勝負','掌聲','突破','彩霞'],h:'比賽的結果',e:'They did not care much about winning or losing.'},
+    {ch:'CH10',s:['弟弟不小心','BLANK','，膝蓋擦傷了。'],a:'跌倒',pool:['跌倒','趕緊','清毒','覺醒'],h:'站不穩而倒下',e:'He fell down.'},
+    {ch:'CH10',s:['同學完成表演後，台下響起熱烈的','BLANK','。'],a:'掌聲',pool:['掌聲','彩霞','急救包','突破'],h:'拍手的聲音',e:'There was warm applause.'},
+    {ch:'CH10',s:['看見同學受傷，班長','BLANK','拿來急救包。'],a:'趕緊',pool:['趕緊','覺醒','勝負','不異笑'],h:'馬上去做',e:'The monitor quickly brought the first-aid kit.'}
+  ];
+  const p2Sentences=[
+    {ch:'CH01',words:['我們','要','集中','精神','完成','任務','。'],correct:'我們要集中精神完成任務。',en:'We must concentrate to complete the task.'},
+    {ch:'CH01',words:['上課','時','不要','東張西望','。'],correct:'上課時不要東張西望。',en:'Do not look around in class.'},
+    {ch:'CH01',words:['這本','漫畫','的','故事','十分','特別','。'],correct:'這本漫畫的故事十分特別。',en:'This comic has a special story.'},
+    {ch:'CH02',words:['爸爸','語重心長','地','提醒','我','。'],correct:'爸爸語重心長地提醒我。',en:'Dad reminded me earnestly.'},
+    {ch:'CH02',words:['我','知道','錯誤','後','立即','道歉','。'],correct:'我知道錯誤後立即道歉。',en:'I apologised after knowing my mistake.'},
+    {ch:'CH02',words:['大家','同意','重新','開始','這個','計劃','。'],correct:'大家同意重新開始這個計劃。',en:'Everyone agreed to start again.'},
+    {ch:'CH05',words:['媽媽','給','妹妹','一個','溫暖的','擁抱','。'],correct:'媽媽給妹妹一個溫暖的擁抱。',en:'Mum gave sister a warm hug.'},
+    {ch:'CH05',words:['他','勇敢','地','參加','朗誦','比賽','。'],correct:'他勇敢地參加朗誦比賽。',en:'He bravely joined the speech contest.'},
+    {ch:'CH05',words:['看見','陌生','的','面孔','，','我','有點','緊張','。'],correct:'看見陌生的面孔，我有點緊張。',en:'I felt nervous seeing unfamiliar faces.'},
+    {ch:'CH06',words:['領隊','宣布','活動','正式','開始','。'],correct:'領隊宣布活動正式開始。',en:'The leader announced the activity had begun.'},
+    {ch:'CH06',words:['大家','注意','安全','事項','。'],correct:'大家注意安全事項。',en:'Everyone pays attention to safety matters.'},
+    {ch:'CH06',words:['壁報','終於','大功告成','了','。'],correct:'壁報終於大功告成了。',en:'The display board is finally done.'},
+    {ch:'CH07',words:['公園','裡','有','很多','新','設施','。'],correct:'公園裡有很多新設施。',en:'There are many new facilities in the park.'},
+    {ch:'CH07',words:['我們','要','攜帶','環保','水樽','。'],correct:'我們要攜帶環保水樽。',en:'We should carry an eco-friendly bottle.'},
+    {ch:'CH07',words:['這條','長廊','的','環境','十分','怡人','。'],correct:'這條長廊的環境十分怡人。',en:'This corridor is pleasant.'},
+    {ch:'CH08',words:['過','馬路','前','要','留心','車輛','。'],correct:'過馬路前要留心車輛。',en:'Pay attention before crossing the road.'},
+    {ch:'CH08',words:['行人','應該','使用','行人道','。'],correct:'行人應該使用行人道。',en:'Pedestrians should use the pavement.'},
+    {ch:'CH08',words:['螢幕','正在','播放','安全','短片','。'],correct:'螢幕正在播放安全短片。',en:'The screen is playing a safety video.'},
+    {ch:'CH09',words:['守衛','每天','在','校園','巡邏','。'],correct:'守衛每天在校園巡邏。',en:'The guard patrols the campus every day.'},
+    {ch:'CH09',words:['姐姐','想到','一個','好','辦法','。'],correct:'姐姐想到一個好辦法。',en:'Sister thought of a good solution.'},
+    {ch:'CH09',words:['我們','要','留意','老師','的','安排','。'],correct:'我們要留意老師的安排。',en:'We should note the teacher’s arrangement.'},
+    {ch:'CH10',words:['同學','跌倒','後','老師','趕緊','幫忙','。'],correct:'同學跌倒後老師趕緊幫忙。',en:'The teacher quickly helped after a student fell.'},
+    {ch:'CH10',words:['台下','響起','熱烈','的','掌聲','。'],correct:'台下響起熱烈的掌聲。',en:'Warm applause came from the audience.'},
+    {ch:'CH10',words:['這次','比賽','讓','我','有','很大','突破','。'],correct:'這次比賽讓我有很大突破。',en:'This competition gave me a big breakthrough.'}
+  ];
+  const p2Punct=[
+    {text:['老師問','___','___','誰想到好辦法','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'？'},{pos:5,ans:'」'}],hint:'說話前用「：」，問句用「？」'},
+    {text:['爸爸說','___','___','做錯事要勇敢道歉','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'。'},{pos:5,ans:'」'}],hint:'說話內容用引號包圍'},
+    {text:['活動開始了','___','大家快到操場集合','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'！'}],hint:'停頓用逗號，提醒語氣用感嘆號'},
+    {text:['你參加朗誦比賽嗎','___'],slots:[{pos:1,ans:'？'}],hint:'問句句末用問號'},
+    {text:['我們帶了水樽','___','毛巾','___','帽子','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉物品用頓號'},
+    {text:['領隊宣布','___','___','比賽正式開始','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'！'},{pos:5,ans:'」'}],hint:'宣布說話內容時用冒號和引號'},
+    {text:['小文很勇敢','___','他願意上台表演','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'分句停頓用逗號'},
+    {text:['哇','___','這個設施真有趣','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'驚喜語氣用感嘆號'},
+    {text:['妹妹問','___','___','這是誰的漫畫','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'？'},{pos:5,ans:'」'}],hint:'問話用問號'},
+    {text:['校園裡有課室','___','禮堂','___','圖書館','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉地方用頓號'},
+    {text:['哥哥跌倒了','___','媽媽趕緊拿來急救包','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'兩個分句用逗號分隔'},
+    {text:['你明白老師的安排嗎','___'],slots:[{pos:1,ans:'？'}],hint:'問句用問號'},
+    {text:['太好了','___','我們終於大功告成了','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'高興語氣用感嘆號'},
+    {text:['老師提醒我們','___','___','過馬路要留心車輛','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'。'},{pos:5,ans:'」'}],hint:'提醒內容用引號'},
+    {text:['小明帶了鉛筆','___','膠擦','___','尺子','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉文具用頓號'},
+    {text:['你為甚麼拒絕參加活動','___'],slots:[{pos:1,ans:'？'}],hint:'問原因用問號'},
+    {text:['台下響起掌聲','___','表演者開心地笑了','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'分句停頓用逗號'},
+    {text:['班長說','___','___','請大家集中精神','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'。'},{pos:5,ans:'」'}],hint:'說話前用冒號'},
+    {text:['這條長廊很乾淨','___','環境也很怡人','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'前後意思相關，中間用逗號'},
+    {text:['注意','___','馬路上有很多車','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'。'}],hint:'提醒語氣可用感嘆號'},
+    {text:['公園裡有滑梯','___','鞦韆','___','長椅','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉設施用頓號'},
+    {text:['媽媽問','___','___','你的額頭還痛嗎','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'？'},{pos:5,ans:'」'}],hint:'直接問話用引號和問號'},
+    {text:['這個面孔很陌生','___','我好像沒有見過他','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'分句停頓用逗號'},
+    {text:['弟弟說','___','___','我不明白這題','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'。'},{pos:5,ans:'」'}],hint:'說話內容用引號'},
+    {text:['快點','___','活動快要開始了','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'催促語氣用感嘆號'},
+    {text:['圖書館裡有故事書','___','漫畫','___','字典','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉書本用頓號'},
+    {text:['老師說','___','___','勝負不是最重要的','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'。'},{pos:5,ans:'」'}],hint:'引述老師的話'},
+    {text:['你想到甚麼辦法','___'],slots:[{pos:1,ans:'？'}],hint:'問句用問號'},
+    {text:['我們先安排座位','___','再播放短片','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'表示先後次序可用逗號'},
+    {text:['小美立即舉手','___','勇敢地回答問題','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'連接兩個動作用逗號'}
+  ];
+  const p2Measure=[
+    {s:['我帶了一','___','漫畫回校。'],a:'本',opts:['本','張','條','份'],e:'📘'},
+    {s:['老師派了一','___','工作紙。'],a:'張',opts:['張','本','個','條'],e:'📄'},
+    {s:['操場旁有一','___','長廊。'],a:'條',opts:['條','張','本','隻'],e:'🏫'},
+    {s:['媽媽買了一','___','泡麵。'],a:'包',opts:['包','杯','個','份'],e:'🍜'},
+    {s:['妹妹吃了一','___','甜圈。'],a:'個',opts:['個','粒','條','張'],e:'🍩'},
+    {s:['桌上有一','___','急救包。'],a:'個',opts:['個','份','本','張'],e:'🧰'},
+    {s:['我喝了一','___','果汁。'],a:'杯',opts:['杯','包','個','條'],e:'🥤'},
+    {s:['樹上停着一','___','小鳥。'],a:'隻',opts:['隻','條','個','朵'],e:'🐦'},
+    {s:['我們走過一','___','馬路。'],a:'條',opts:['條','張','本','隻'],e:'🛣️'},
+    {s:['爸爸看了一','___','報紙。'],a:'份',opts:['份','本','張','個'],e:'📰'},
+    {s:['同學寫了一','___','日記。'],a:'篇',opts:['篇','本','張','條'],e:'📓'},
+    {s:['書包裡有一','___','字典。'],a:'本',opts:['本','張','份','個'],e:'📖'},
+    {s:['她送我一','___','貼紙。'],a:'張',opts:['張','個','粒','條'],e:'⭐'},
+    {s:['哥哥有一','___','鉛筆。'],a:'枝',opts:['枝','條','本','張'],e:'✏️'},
+    {s:['花園裡有一','___','大樹。'],a:'棵',opts:['棵','朵','條','隻'],e:'🌳'},
+    {s:['老師拿了一','___','地圖。'],a:'張',opts:['張','本','份','條'],e:'🗺️'},
+    {s:['我收到一','___','禮物。'],a:'份',opts:['份','個','張','條'],e:'🎁'},
+    {s:['妹妹吃了一','___','糖果。'],a:'粒',opts:['粒','個','包','條'],e:'🍬'},
+    {s:['媽媽買了一','___','紙巾。'],a:'包',opts:['包','份','張','杯'],e:'🧻'},
+    {s:['天空有一','___','白雲。'],a:'朵',opts:['朵','個','條','隻'],e:'☁️'},
+    {s:['我看見一','___','小狗。'],a:'隻',opts:['隻','條','個','朵'],e:'🐶'},
+    {s:['她拿着一','___','毛巾。'],a:'條',opts:['條','張','本','個'],e:'🧣'},
+    {s:['爸爸買了一','___','書包。'],a:'個',opts:['個','本','張','份'],e:'🎒'},
+    {s:['同學交了一','___','報告。'],a:'篇',opts:['篇','本','份','張'],e:'📝'},
+    {s:['牆上貼了一','___','相片。'],a:'張',opts:['張','個','本','條'],e:'🖼️'},
+    {s:['妹妹穿了一','___','裙。'],a:'條',opts:['條','件','張','隻'],e:'👗'},
+    {s:['草地上有一','___','兔子。'],a:'隻',opts:['隻','條','個','朵'],e:'🐰'},
+    {s:['桌上放着一','___','信封。'],a:'個',opts:['個','張','本','條'],e:'✉️'},
+    {s:['媽媽送我一','___','花。'],a:'朵',opts:['朵','枝','棵','個'],e:'🌸'},
+    {s:['我帶了一','___','水。'],a:'杯',opts:['杯','包','個','粒'],e:'💧'}
+  ];
+  const p2Readings=[
+    {title:'特別的任務',ch:'CH01',text:'今天，老師交給小組一項特別的任務：設計一本介紹校園的漫畫。小明一開始東張西望，沒有集中精神。組長語氣溫和地提醒他，大家才一起想辦法。最後，他們分工合作，把課室、圖書館和操場畫進漫畫裡。老師稱讚他們做得出色。',qs:[{type:'mc',q:'老師交給小組甚麼任務？',opts:['打掃課室','設計漫畫','參加跑步','播放短片'],ans:1},{type:'mc',q:'小明一開始怎樣？',opts:['集中精神','東張西望','立即道歉','大功告成'],ans:1},{type:'mc',q:'大家用甚麼方法完成任務？',opts:['分工合作','拒絕參加','悄悄離開','重新考試'],ans:0},{type:'mc',q:'老師覺得他們做得怎樣？',opts:['錯誤','陌生','出色','急促'],ans:2}]},
+    {title:'勇敢道歉',ch:'CH02',text:'小浩不小心弄壞了同學的尺子，心裡十分不安。爸爸語重心長地說：「做錯事後，要勇敢承認錯誤。」小浩聽後不禁低下頭。第二天，他取出新尺子，向同學道歉。同學同意原諒他，兩人重新成為好朋友。',qs:[{type:'mc',q:'小浩弄壞了甚麼？',opts:['漫畫','尺子','甜圈','急救包'],ans:1},{type:'mc',q:'爸爸怎樣提醒小浩？',opts:['語重心長地','東張西望地','輕快地','忽然地'],ans:0},{type:'mc',q:'小浩第二天做了甚麼？',opts:['拒絕同學','向同學道歉','參加比賽','播放短片'],ans:1},{type:'mc',q:'故事主要教我們甚麼？',opts:['要承認錯誤','要多吃甜圈','要跑得最快','要留在長廊'],ans:0}]},
+    {title:'陌生的新同學',ch:'CH05',text:'班上來了一位新同學，他看見一張張陌生的面孔，站在門口不敢進來。班長立即走上前，輕快地向他打招呼，還邀請他參加小組遊戲。新同學本來想拒絕，但看見大家友善的笑容，便勇敢地加入。放學時，他高興地說：「今天真溫暖！」',qs:[{type:'mc',q:'新同學為甚麼不敢進來？',opts:['沒有帶書包','看見陌生面孔','不想吃泡麵','找不到馬路'],ans:1},{type:'mc',q:'班長立即做了甚麼？',opts:['拿急救包','打招呼','重新考試','清毒傷口'],ans:1},{type:'mc',q:'新同學最後怎樣？',opts:['拒絕所有人','勇敢加入遊戲','跌倒了','去巡邏'],ans:1},{type:'mc',q:'哪個詞語形容班長的語氣？',opts:['輕快','急促','疑惑','頑皮'],ans:0}]},
+    {title:'活動開始了',ch:'CH06',text:'星期五下午，學校舉行親子遊戲日。領隊先宣布各項注意事項，提醒大家不要在走廊奔跑。第一個遊戲是用額頭夾着甜圈走到終點，同學們一邊搖擺一邊前進，場面十分有趣。活動結束後，大家都覺得滿足，老師也說：「今天大功告成了！」',qs:[{type:'mc',q:'領隊先宣布甚麼？',opts:['注意事項','考試分數','漫畫內容','天氣報告'],ans:0},{type:'mc',q:'第一個遊戲要用哪裡夾甜圈？',opts:['手掌','額頭','腳尖','肩膀'],ans:1},{type:'mc',q:'同學們前進時怎樣？',opts:['搖擺','巡邏','道歉','傳送'],ans:0},{type:'mc',q:'活動結束後，大家感到怎樣？',opts:['滿足','陌生','疑惑','刺眼'],ans:0}]},
+    {title:'環保公園',ch:'CH07',text:'新公園開放了，裡面有滑梯、長廊和休息區等設施。老師帶同學參觀時，提醒大家要攜帶環保水樽，不要使用太多即棄用品。長廊旁種了很多花草，環境十分怡人。小美說：「如果大家一起保護公園，這裡一定會更美麗。」',qs:[{type:'mc',q:'新公園有甚麼設施？',opts:['滑梯和長廊','只有課室','只有馬路','急救包'],ans:0},{type:'mc',q:'老師提醒大家攜帶甚麼？',opts:['環保水樽','泡麵','漫畫','甜圈'],ans:0},{type:'mc',q:'長廊旁的環境怎樣？',opts:['怡人','陌生','急促','錯誤'],ans:0},{type:'mc',q:'這篇短文主要提醒我們甚麼？',opts:['保護環境','爭勝負','拒絕活動','重新道歉'],ans:0}]},
+    {title:'安全過馬路',ch:'CH08',text:'早上，媽媽推着推車帶妹妹上學。走到馬路旁，交通燈忽然閃亮起來，車輛急促地駛過。媽媽沒有立刻過路，而是在行人道上等候。旁邊的螢幕正在播放安全短片，提醒行人要留意車輛。妹妹說：「我明白了，安全比速度重要。」',qs:[{type:'mc',q:'媽媽在馬路旁做甚麼？',opts:['立即跑過去','在行人道等候','參加比賽','吃甜圈'],ans:1},{type:'mc',q:'車輛怎樣駛過？',opts:['急促地','悄悄地','輕快地','語重心長地'],ans:0},{type:'mc',q:'螢幕正在播放甚麼？',opts:['安全短片','漫畫故事','比賽結果','天氣報告'],ans:0},{type:'mc',q:'妹妹明白了甚麼？',opts:['安全比速度重要','勝負最重要','陌生人都可怕','要東張西望'],ans:0}]},
+    {title:'校園守衛',ch:'CH09',text:'學校的守衛每天在校園巡邏，留意有沒有陌生人進入。一天，他忽然看見一個小朋友站在門口，樣子十分疑惑。守衛沒有責罵他，而是問清楚情況，再安排老師帶他回課室。原來小朋友剛轉校，不知道上課地點。老師說守衛很細心。',qs:[{type:'mc',q:'守衛每天做甚麼？',opts:['巡邏','畫漫畫','吃泡麵','滾動'],ans:0},{type:'mc',q:'小朋友的樣子怎樣？',opts:['疑惑','滿足','出色','怡人'],ans:0},{type:'mc',q:'守衛怎樣處理？',opts:['問清楚再安排','立即拒絕','播放音樂','重新比賽'],ans:0},{type:'mc',q:'老師覺得守衛怎樣？',opts:['細心','頑皮','急促','陌生'],ans:0}]},
+    {title:'掌聲之後',ch:'CH10',text:'運動會上，小杰在接力賽中跌倒了。大家以為他會放棄，但他趕緊站起來，繼續跑向終點。雖然他的隊伍沒有取得勝利，台下仍響起熱烈的掌聲。老師拿來急救包，替他清毒傷口。小杰說：「我今天最大的突破，就是沒有放棄。」',qs:[{type:'mc',q:'小杰在甚麼比賽中跌倒？',opts:['接力賽','朗誦比賽','漫畫比賽','跳舞比賽'],ans:0},{type:'mc',q:'跌倒後，小杰怎樣做？',opts:['繼續跑向終點','拒絕站起來','立即回家','東張西望'],ans:0},{type:'mc',q:'台下響起甚麼？',opts:['掌聲','急促聲','播放聲','錯誤聲'],ans:0},{type:'mc',q:'小杰認為最大的突破是甚麼？',opts:['沒有放棄','吃了甜圈','拿了第一','重新道歉'],ans:0}]}
+  ];
+  Object.keys(VOCAB).forEach(k=>delete VOCAB[k]);
+  Object.assign(VOCAB,p2Vocab);
+  FILL_IN.splice(0,FILL_IN.length,...p2Fill);
+  SENTENCES.splice(0,SENTENCES.length,...p2Sentences);
+  PUNCT_QS.splice(0,PUNCT_QS.length,...p2Punct);
+  MEASURE_QS.splice(0,MEASURE_QS.length,...p2Measure);
+  READINGS.splice(0,READINGS.length,...p2Readings);
+}
+loadP2Data();
+/* ══ AI ══════════════════════════════════════════════════════════ */
+const Store={
+  get(k){
+    try{return window.localStorage?localStorage.getItem(k):'';}
+    catch(e){return '';}
+  },
+  set(k,v){
+    try{if(window.localStorage)localStorage.setItem(k,v);}
+    catch(e){}
+  },
+};
+const AI={
+  key:Store.get('dsKey')||'',
+  setKey(k){
+    this.key=k.trim();Store.set('dsKey',this.key);
+    const s=document.getElementById('aiStatus');
+    if(s)s.textContent=this.key?'✅ API Key 已設定':'⚠️ 尚未設定';
+    const i=document.getElementById('aiKeyInput');if(i)i.value=this.key;
+  },
+  lastError:'',
+  async gen(prompt){
+    this.lastError='';
+    if(!this.key){this.lastError='請先在教師面板輸入 DeepSeek API Key';console.warn('[AI] No API key set');return null;}
+    try{
+      const r=await fetch('https://api.deepseek.com/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+this.key},
+        body:JSON.stringify({
+          model:'deepseek-chat',
+          messages:[
+            {role:'system',content:'You are a helpful assistant that outputs ONLY valid JSON. No markdown, no explanations, no code fences.'},
+            {role:'user',content:prompt}
+          ],
+          max_tokens:400,
+          temperature:0.7,
+          response_format:{type:'json_object'}
+        })
+      });
+      if(!r.ok){
+        const errText=await r.text().catch(()=>'(no body)');
+        console.error('[AI] HTTP '+r.status+': '+errText);
+        // Map common DeepSeek error codes to friendly Chinese messages
+        if(r.status===401)this.lastError='API Key 無效，請檢查設定';
+        else if(r.status===402)this.lastError='DeepSeek 餘額不足，請到 platform.deepseek.com 充值';
+        else if(r.status===429)this.lastError='請求太頻繁，請稍候再試';
+        else if(r.status>=500)this.lastError='DeepSeek 伺服器錯誤，請稍後再試';
+        else this.lastError='AI 錯誤（HTTP '+r.status+'）';
+        return null;
+      }
+      const d=await r.json();
+      const t=d.choices?.[0]?.message?.content||'';
+      if(!t){this.lastError='AI 回覆為空';console.error('[AI] Empty response');return null;}
+      // Strip any accidental code fences then parse
+      const cleaned=t.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+      const m=cleaned.match(/\{[\s\S]*\}/);
+      if(!m){this.lastError='AI 回覆格式不正確';console.error('[AI] No JSON object in response: '+t);return null;}
+      try{return JSON.parse(m[0]);}
+      catch(e){this.lastError='AI 回覆無法解析';console.error('[AI] JSON parse error: '+e.message+' — content: '+m[0]);return null;}
+    }catch(e){this.lastError='網絡錯誤：'+e.message;console.error('[AI] Network/exception: '+e.message);return null;}
+  },
+  async genMW(){
+    return this.gen('Generate one Chinese measure-word fill-in question for HK Primary 2 students in Hong Kong. Use Traditional Chinese characters only. Use ONLY these measure words: 個 隻 條 朵 本 張 份 棵 枝 束 粒 杯 包 篇 個. Sentence must be 10-16 characters, age-appropriate, and end with 。. The "s" array contains the sentence split with "___" where the measure word belongs. "opts" must be 4 measure words including the correct answer "a". "e" is a single emoji matching the object. Output ONLY this JSON shape, no other text:\n{"s":["我看見一","___","貓。"],"a":"隻","opts":["隻","條","個","朵"],"e":"🐱"}');
+  },
+  async genPunct(){
+    return this.gen('Generate one Chinese punctuation fill-in question for HK Primary 2 students in Hong Kong. Use Traditional Chinese only. Use ONLY these punctuation marks: ，。？！：「」、. Each "___" in "text" is a blank to be filled. "slots" lists each blank by its index position in the "text" array, with the correct mark in "ans". 1-4 blanks total. Output ONLY this JSON shape, no other text:\n{"text":["花市","___","人很多","___"],"slots":[{"pos":1,"ans":"，"},{"pos":3,"ans":"。"}],"hint":"停頓用，句末用。"}');
+  },
+};
+
+/* ══ STATE ══════════════════════════════════════════════════════════ */
+const State={
+  students:[],soundOn:true,darkMode:false,showEn:true,showHints:true,timerSecs:0,activeStudent:0,
+};
+
+/* ══ SOUND ══════════════════════════════════════════════════════════ */
+const Snd={
+  ctx:null,
+  go(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();},
+  tone(freq,dur,vol=0.28){
+    try{
+      this.go();
+      const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+      o.connect(g);g.connect(this.ctx.destination);
+      o.frequency.value=freq;
+      g.gain.setValueAtTime(vol,this.ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,this.ctx.currentTime+dur);
+      o.start();o.stop(this.ctx.currentTime+dur);
+    }catch(e){}
+  },
+  ok(){if(!State.soundOn)return;this.tone(523,.1);setTimeout(()=>this.tone(659,.1),100);setTimeout(()=>this.tone(784,.25),200);},
+  err(){if(!State.soundOn)return;this.tone(220,.15);setTimeout(()=>this.tone(160,.25),150);},
+  cheer(){if(!State.soundOn)return;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.tone(f,.15),i*120));},
+};
+
+/* ══ REWARD ══════════════════════════════════════════════════════════ */
+const Reward={
+  correct(){Snd.ok();},
+  wrong(){Snd.err();},
+  celebrate(){Snd.cheer();this._confetti();},
+  _confetti(){
+    const cv=document.getElementById('confetti');
+    const ctx=cv.getContext('2d');
+    cv.width=window.innerWidth;cv.height=window.innerHeight;
+    const pts=Array.from({length:80},()=>({
+      x:Math.random()*cv.width,y:-10,
+      vx:(Math.random()-.5)*4,vy:Math.random()*4+2,
+      col:['#5B5EA6','#E74C3C','#F39C12','#27AE60','#2980B9','#E91E63'][Math.floor(Math.random()*6)],
+      r:Math.random()*6+4,
+    }));
+    let af;
+    const draw=()=>{
+      ctx.clearRect(0,0,cv.width,cv.height);
+      pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill();});
+      if(pts.some(p=>p.y<cv.height+20)){af=requestAnimationFrame(draw);}
+      else{ctx.clearRect(0,0,cv.width,cv.height);}
+    };
+    if(af)cancelAnimationFrame(af);draw();setTimeout(()=>{cancelAnimationFrame(af);ctx.clearRect(0,0,cv.width,cv.height);},3500);
+  },
+};
+
+/* ══ TIMER ══════════════════════════════════════════════════════════ */
+let _timer=null;
+function startTimer(id,secs,onEnd){
+  clearInterval(_timer);
+  const el=document.getElementById(id);
+  if(!el)return;
+  if(!secs){el.style.display='none';return;}
+  el.style.display='';
+  let t=secs;
+  el.textContent='⏱ '+t;
+  _timer=setInterval(()=>{
+    t--;el.textContent='⏱ '+t;
+    if(t<=0){clearInterval(_timer);if(onEnd)onEnd();}
+  },1000);
+}
+function stopTimer(){clearInterval(_timer);}
+
+/* ══ DRAG / DROP ══════════════════════════════════════════════════════ */
+let _d={item:null,data:null,clone:null,ox:0,oy:0};
+function drag(el,data){
+  el.draggable=true;
+  el.addEventListener('dragstart',e=>{_d.item=el;_d.data=data;e.dataTransfer.setData('text',data);el.style.opacity='.5';});
+  el.addEventListener('dragend',()=>{el.style.opacity='';_d.item=null;});
+  el.addEventListener('touchstart',e=>{
+    const t=e.touches[0];_d.item=el;_d.data=data;
+    const r=el.getBoundingClientRect();_d.ox=t.clientX-r.left;_d.oy=t.clientY-r.top;
+    _d.clone=el.cloneNode(true);
+    Object.assign(_d.clone.style,{position:'fixed',left:(t.clientX-_d.ox)+'px',top:(t.clientY-_d.oy)+'px',
+      opacity:'.85',zIndex:'9999',pointerEvents:'none',width:r.width+'px'});
+    document.body.appendChild(_d.clone);
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    const t=e.touches[0];
+    if(_d.clone){_d.clone.style.left=(t.clientX-_d.ox)+'px';_d.clone.style.top=(t.clientY-_d.oy)+'px';}
+    document.querySelectorAll('[data-dz]').forEach(z=>z.classList.remove('over'));
+    const els=document.elementsFromPoint(t.clientX,t.clientY);
+    const dz=els.find(x=>x.dataset.dz);if(dz)dz.classList.add('over');
+  },{passive:false});
+  el.addEventListener('touchend',e=>{
+    const t=e.changedTouches[0];
+    if(_d.clone){_d.clone.remove();_d.clone=null;}
+    document.querySelectorAll('[data-dz]').forEach(z=>z.classList.remove('over'));
+    const els=document.elementsFromPoint(t.clientX,t.clientY);
+    const dz=els.find(x=>x.dataset.dz);
+    if(dz)dz.dispatchEvent(new CustomEvent('drop2',{detail:{data:_d.data,src:_d.item}}));
+    _d.item=null;
+  });
+}
+function drop(el,cb){
+  el.dataset.dz='1';
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');});
+  el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');cb(e.dataTransfer.getData('text'),_d.item,el);});
+  el.addEventListener('drop2',e=>{el.classList.remove('over');cb(e.detail.data,e.detail.src,el);});
+}
+
+/* ══ BANNER ══════════════════════════════════════════════════════════ */
+function showBanner(bid,tid,bid2,msg,btns){
+  document.getElementById(tid).textContent=msg;
+  document.getElementById(bid2).innerHTML=btns.map(b=>`<button class="btn" onclick="${b.fn}">${b.label}</button>`).join('');
+  document.getElementById(bid).classList.add('show');
+}
+function hideBanner(bid){document.getElementById(bid).classList.remove('show');}
+
+/* ══ APP ══════════════════════════════════════════════════════════ */
+const App={
+  addStartInput(){
+    const n=State.students.length+1;
+    const d=document.getElementById('stInputs');
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-bottom:8px;';
+    row.innerHTML=`<input class="stInput" placeholder="學生${n}姓名" value="學生${n}">
+      <select style="padding:8px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--txt);font-size:14px;">
+        <option value="a">程度A</option><option value="b">程度B</option>
+      </select>`;
+    d.appendChild(row);
+  },
+  startSession(){
+    const rows=document.getElementById('stInputs').children;
+    if(rows.length===0){this.addStartInput();return;}
+    State.students=[];
+    for(const row of rows){
+      const name=row.querySelector('input').value.trim()||'學生';
+      const lvl=row.querySelector('select').value;
+      State.students.push({name,lvl,score:0,answers:[]});
+    }
+    State.activeStudent=0;
+    document.getElementById('teacherBtn').style.display='';
+    this.showHome();
+  },
+  showHome(){
+    this.showScreen('home');this.renderSB('sbHome');
+  },
+  showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('screen-'+id).classList.add('active');
+    window.scrollTo(0,0);
+  },
+  toggleDark(){
+    State.darkMode=!State.darkMode;
+    document.body.classList.toggle('dark',State.darkMode);
+  },
+  openTeacher(){this.showScreen('teacher');Teacher.syncUI();},
+  addScore(pts){
+    if(!State.students.length)return;
+    State.students[State.activeStudent].score+=pts;
+    document.querySelectorAll('[id$="sb"],[id="sbHome"]').forEach(el=>this.renderSB(el.id));
+  },
+  setActive(i){
+    State.activeStudent=i;
+    document.querySelectorAll('[id$="sb"],[id="sbHome"]').forEach(el=>this.renderSB(el.id));
+  },
+  renderSB(id){
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML=State.students.map((s,i)=>`
+      <div class="scCard ${s.lvl==='b'?'lvB':''} ${i===State.activeStudent?'active':''}" onclick="App.setActive(${i})">
+        <div class="scN">${s.name}</div>
+        <div class="scS">${s.score}⭐</div>
+        <div class="scPick">${i===State.activeStudent?'▶ 答題中':'點擊選擇'}</div>
+      </div>`).join('');
+  },
+};
+
+/* ══ TEACHER ══════════════════════════════════════════════════════════ */
+const Teacher={
+  syncUI(){
+    const ki=document.getElementById('aiKeyInput');if(ki)ki.value=AI.key;
+    const ks=document.getElementById('aiStatus');if(ks)ks.textContent=AI.key?'✅ API Key 已設定':'⚠️ 尚未設定';
+    document.getElementById('tStList').innerHTML=State.students.map((s,i)=>`
+      <div class="stRow">
+        <input class="nameInput" value="${s.name}" onchange="State.students[${i}].name=this.value">
+        <div class="lvlRow">
+          <button class="lvlBtn ${s.lvl==='a'?'on':''}" onclick="State.students[${i}].lvl='a';Teacher.syncUI()">程度A</button>
+          <button class="lvlBtn ${s.lvl==='b'?'on':''}" onclick="State.students[${i}].lvl='b';Teacher.syncUI()">程度B</button>
+        </div>
+        <button class="removeBtn" onclick="State.students.splice(${i},1);Teacher.syncUI()">✕</button>
+      </div>`).join('');
+    document.getElementById('tScores').innerHTML=State.students.map(s=>`
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <span style="font-weight:700;min-width:90px;">${s.name}</span>
+        <div class="progBar" style="flex:1"><div class="progFill" style="width:${Math.min(s.score*2,100)}%"></div></div>
+        <span style="font-weight:900;color:var(--pri);min-width:50px;">${s.score}⭐</span>
+      </div>`).join('');
+  },
+  add(){State.students.push({name:`學生${State.students.length+1}`,lvl:'a',score:0,answers:[]});this.syncUI();},
+  reset(){State.students.forEach(s=>{s.score=0;s.answers=[];});this.syncUI();App.renderSB('sbHome');},
+  setTimer(s,btn){State.timerSecs=s;btn.closest('.tglRow').querySelectorAll('.tgl').forEach(b=>b.classList.remove('on'));btn.classList.add('on');},
+  setHint(v){State.showHints=v;document.getElementById('hintOn').classList.toggle('on',v);document.getElementById('hintOff').classList.toggle('on',!v);},
+  setEn(v){State.showEn=v;document.getElementById('enOn').classList.toggle('on',v);document.getElementById('enOff').classList.toggle('on',!v);},
+};
+/* ══ G1 詞語配對 ══════════════════════════════════════════════════════ */
+// FIX: all handlers use onclick= assignment (replaces, never stacks)
+const G1={
+  ch:0,selWord:null,selDef:null,matched:0,total:0,
+  get CHS(){return Object.keys(VOCAB);},
+
+  start(){this.ch=0;App.showScreen('g1');hideBanner('g1banner');this.startChapter(0);},
+
+  startChapter(ci){
+    this.ch=ci;this.selWord=null;this.selDef=null;this.matched=0;
+    hideBanner('g1banner');
+    const ch=VOCAB[this.CHS[ci]];
+    this.total=ch.words.length;
+    document.getElementById('g1chInfo').innerHTML=
+      `<span class="chBdg ${ch.cls}">${ch.emoji} ${ch.label}</span> <span style="font-size:13px;color:var(--muted);">第${ci+1}/${this.CHS.length}課</span>`;
+    App.renderSB('g1sb');
+    const dots=document.getElementById('g1dots');
+    dots.innerHTML=this.CHS.map((_,i)=>`<div class="qdot ${i<ci?'done':i===ci?'cur':''}"></div>`).join('');
+    document.getElementById('g1fb').textContent='';
+    this._render(ch);
+    startTimer('g1timer',State.timerSecs,()=>this._timeUp());
+  },
+
+  _render(ch){
+    const words=ch.words;
+    const shuffledDefs=[...words].sort(()=>Math.random()-.5);
+    const wEl=document.getElementById('g1words');
+    const dEl=document.getElementById('g1defs');
+    wEl.innerHTML='';dEl.innerHTML='';
+
+    words.forEach((wd,i)=>{
+      const c=document.createElement('div');
+      c.className='matchWord';c.textContent=wd.w;c.dataset.idx=i;c.id='g1w'+i;
+      // onclick= replaces any previous handler
+      c.onclick=()=>this._clickWord(i,c);
+      wEl.appendChild(c);
+    });
+
+    shuffledDefs.forEach((wd,i)=>{
+      const c=document.createElement('div');
+      c.className='matchDef';c.dataset.word=wd.w;c.id='g1d'+wd.w;
+      c.innerHTML=`<span style="font-size:16px;font-weight:700;">${wd.h}</span>${State.showEn?`<br><small style="color:var(--muted);font-size:12px;">${wd.e}</small>`:''}`;
+      c.onclick=()=>this._clickDef(wd.w,c);
+      dEl.appendChild(c);
+    });
+  },
+
+  _clickWord(idx,el){
+    if(el.classList.contains('done'))return;
+    document.querySelectorAll('.matchWord').forEach(c=>c.classList.remove('sel'));
+    this.selWord={idx,el,w:VOCAB[this.CHS[this.ch]].words[idx].w};
+    el.classList.add('sel');
+    this._tryMatch();
+  },
+
+  _clickDef(word,el){
+    if(el.classList.contains('done'))return;
+    document.querySelectorAll('.matchDef').forEach(c=>c.classList.remove('sel'));
+    this.selDef={word,el};
+    el.classList.add('sel');
+    this._tryMatch();
+  },
+
+  _tryMatch(){
+    if(!this.selWord||!this.selDef)return;
+    const sw=this.selWord,sd=this.selDef;
+    this.selWord=null;this.selDef=null;
+    if(sw.w===sd.word){
+      // Correct
+      sw.el.classList.remove('sel');sd.el.classList.remove('sel');
+      sw.el.classList.add('done');sd.el.classList.add('done');
+      document.getElementById('g1fb').innerHTML='✅ 正確！';
+      document.getElementById('g1fb').style.color='var(--ok)';
+      App.addScore(15);App.renderSB('g1sb');Reward.correct();
+      this.matched++;
+      if(this.matched>=this.total){
+        stopTimer();
+        setTimeout(()=>this._chapterDone(),900);
+      }
+    }else{
+      // Wrong
+      sw.el.classList.add('wrong');sd.el.classList.add('wrong');
+      document.getElementById('g1fb').innerHTML='❌ 再試試！';
+      document.getElementById('g1fb').style.color='var(--err)';
+      Reward.wrong();
+      setTimeout(()=>{sw.el.classList.remove('wrong','sel');sd.el.classList.remove('wrong','sel');},600);
+    }
+  },
+
+  _timeUp(){
+    document.getElementById('g1fb').innerHTML='⏰ 時間到！';
+    document.getElementById('g1fb').style.color='var(--warn)';
+    setTimeout(()=>this._chapterDone(),1200);
+  },
+
+  _chapterDone(){
+    if(this.ch<this.CHS.length-1){
+      showBanner('g1banner','g1bannerTxt','g1bannerBtns',
+        `✅ 第${this.ch+1}課完成！`,
+        [{label:`下一課 →`,fn:`G1.startChapter(${this.ch+1})`},{label:'🏠 主頁',fn:'App.showHome()'}]);
+    }else{
+      Reward.celebrate();
+      showBanner('g1banner','g1bannerTxt','g1bannerBtns',
+        '🎉 詞語配對全部完成！',
+        [{label:'再玩一次',fn:'G1.start()'},{label:'🏠 主頁',fn:'App.showHome()'}]);
+    }
+  },
+};
+
+/* ══ G2 填空練習 ══════════════════════════════════════════════════════ */
+const G2={
+  qi:0,qs:[],answered:false,
+
+  start(){
+    this.qi=0;this.answered=false;
+    this.qs=[...FILL_IN].sort(()=>Math.random()-.5).slice(0,16);
+    hideBanner('g2banner');App.showScreen('g2');App.renderSB('g2sb');this.load();
+  },
+
+  load(){
+    if(this.qi>=this.qs.length){this.done();return;}
+    const q=this.qs[this.qi];this.answered=false;
+    const dots=document.getElementById('g2dots');
+    dots.innerHTML=this.qs.map((_,i)=>`<div class="qdot ${i<this.qi?'done':i===this.qi?'cur':''}"></div>`).join('');
+    document.getElementById('g2fb').textContent='';
+    document.getElementById('g2hint').classList.remove('show');
+
+    // Render sentence with blank
+    const sent=document.getElementById('g2sent');
+    sent.innerHTML=q.s.map(p=>p==='BLANK'?'<span class="fillBlank" id="g2blank">___</span>':p).join('');
+
+    // Render options (fresh elements, onclick= assignment)
+    const opts=document.getElementById('g2opts');opts.innerHTML='';
+    [...q.pool].sort(()=>Math.random()-.5).forEach(opt=>{
+      const b=document.createElement('div');b.className='fillOpt';b.textContent=opt;
+      b.onclick=()=>{if(!this.answered)this.check(opt,b);};
+      opts.appendChild(b);
+    });
+
+    const hasPK=State.students.some(s=>s.lvl==='b');
+    if(State.showHints&&hasPK){
+      document.getElementById('g2hint').textContent='💡 提示：'+q.h;
+      document.getElementById('g2hint').classList.add('show');
+    }
+    startTimer('g2timer',State.timerSecs,()=>this.next());
+  },
+
+  check(opt,btn){
+    this.answered=true;stopTimer();
+    const q=this.qs[this.qi];
+    const blank=document.getElementById('g2blank');
+    const fb=document.getElementById('g2fb');
+    if(opt===q.a){
+      if(blank)blank.textContent=opt;
+      btn.className='fillOpt correct';
+      fb.innerHTML=`✅ 正確！${State.showEn?`<span style="font-size:14px;color:var(--muted);"> (${q.e})</span>`:''}`;
+      fb.style.color='var(--ok)';
+      App.addScore(10);App.renderSB('g2sb');Reward.correct();
+      setTimeout(()=>this.next(),1600);
+    }else{
+      btn.className='fillOpt wrong';
+      fb.innerHTML='❌ 再想想！';fb.style.color='var(--err)';Reward.wrong();
+      setTimeout(()=>{btn.className='fillOpt';this.answered=false;},800);
+    }
+  },
+
+  next(){stopTimer();this.qi++;this.answered=false;if(this.qi>=this.qs.length)this.done();else this.load();},
+
+  done(){
+    Reward.celebrate();
+    showBanner('g2banner','g2bannerTxt','g2bannerBtns',`🎉 填空練習完成！共${this.qs.length}題`,
+      [{label:'再玩一次',fn:'G2.start()'},{label:'🏠 主頁',fn:'App.showHome()'}]);
+  },
+};
+
+/* ══ G3 句子重組 ══════════════════════════════════════════════════════ */
+const G3={
+  qi:0,qs:[],placed:[],
+
+  start(){
+    this.qi=0;this.placed=[];
+    this.qs=[...SENTENCES].sort(()=>Math.random()-.5).slice(0,10);
+    hideBanner('g3banner');
+    // Clone builder to clear all accumulated drop listeners
+    const oldBld=document.getElementById('g3builder');
+    const newBld=oldBld.cloneNode(false);
+    oldBld.parentNode.replaceChild(newBld,oldBld);
+    drop(newBld,(data,srcEl)=>this.addWord(data,srcEl));
+    App.showScreen('g3');App.renderSB('g3sb');this.load();
+  },
+
+  load(){
+    if(this.qi>=this.qs.length){this.done();return;}
+    const q=this.qs[this.qi];this.placed=[];
+    const dots=document.getElementById('g3dots');
+    dots.innerHTML=this.qs.map((_,i)=>`<div class="qdot ${i<this.qi?'done':i===this.qi?'cur':''}"></div>`).join('');
+    document.getElementById('g3fb').textContent='';
+    document.getElementById('g3hint').classList.remove('show');
+
+    const pool=document.getElementById('g3pool');pool.innerHTML='';
+    [...q.words].sort(()=>Math.random()-.5).forEach((w,i)=>{
+      const c=document.createElement('div');c.className='wcard';c.textContent=w;c.id='g3c'+i;
+      drag(c,i+'|'+w);pool.appendChild(c);
+    });
+
+    const bld=document.getElementById('g3builder');
+    bld.innerHTML='<span style="color:var(--muted);font-size:15px;">把詞語拖到這裡排列句子</span>';
+    // DO NOT call drop() here — listener was set once in start()
+
+    const hasPK=State.students.some(s=>s.lvl==='b');
+    document.getElementById('g3hintBtn').style.display=(State.showHints&&hasPK)?'':'none';
+    startTimer('g3timer',State.timerSecs,()=>this.check());
+  },
+
+  addWord(data,srcEl){
+    const word=data.split('|')[1];
+    this.placed.push(word);
+    const bld=document.getElementById('g3builder');
+    if(bld.children.length===1&&bld.children[0].tagName==='SPAN')bld.innerHTML='';
+    const c=document.createElement('div');c.className='wcard';c.textContent=word;
+    c.style.cursor='pointer';c.title='點擊移除';
+    c.onclick=()=>{
+      const idx=this.placed.indexOf(word);
+      if(idx>-1)this.placed.splice(idx,1);
+      c.remove();if(srcEl)srcEl.classList.remove('used');
+      if(!bld.children.length)bld.innerHTML='<span style="color:var(--muted);font-size:15px;">把詞語拖到這裡排列句子</span>';
+    };
+    bld.appendChild(c);if(srcEl)srcEl.classList.add('used');
+  },
+
+  check(){
+    stopTimer();
+    const q=this.qs[this.qi];
+    const fb=document.getElementById('g3fb');
+    const built=this.placed.join('');
+    const strip=s=>s.replace(/[。！？，、：「」]/g,'');
+    if(built===q.correct||strip(built)===strip(q.correct)){
+      fb.innerHTML=`✅ 正確！${State.showEn?`<span style="font-size:14px;color:var(--muted);"> (${q.en})</span>`:''}`;
+      fb.style.color='var(--ok)';App.addScore(12);App.renderSB('g3sb');Reward.correct();
+      setTimeout(()=>this.next(),1800);
+    }else{
+      fb.innerHTML='❌ 再想想！';fb.style.color='var(--err)';Reward.wrong();
+    }
+  },
+
+  hint(){
+    const q=this.qs[this.qi];
+    document.getElementById('g3hint').textContent=`💡 句子以「${q.words[0]}」開頭`;
+    document.getElementById('g3hint').classList.add('show');
+  },
+
+  clear(){
+    this.placed=[];
+    const bld=document.getElementById('g3builder');
+    bld.innerHTML='<span style="color:var(--muted);font-size:15px;">把詞語拖到這裡排列句子</span>';
+    document.getElementById('g3pool').querySelectorAll('.wcard').forEach(c=>c.classList.remove('used'));
+  },
+
+  next(){stopTimer();this.qi++;this.placed=[];if(this.qi>=this.qs.length)this.done();else this.load();},
+
+  done(){
+    Reward.celebrate();
+    showBanner('g3banner','g3bannerTxt','g3bannerBtns',`🎉 句子重組完成！共${this.qs.length}題`,
+      [{label:'再玩一次',fn:'G3.start()'},{label:'🏠 主頁',fn:'App.showHome()'}]);
+  },
+};
+/* ══ G4 標點符號 ══════════════════════════════════════════════════════ */
+const G4={
+  qi:0,qs:[],placed:{},activeSlot:null,
+  PUNCTS:['，','。','？','！','：','「','」','、'],
+
+  start(){
+    this.qi=0;this.placed={};this.activeSlot=null;
+    this.qs=[...PUNCT_QS].sort(()=>Math.random()-.5);
+    hideBanner('g4banner');App.showScreen('g4');App.renderSB('g4sb');
+    this._buildKeys();this.load();
+  },
+
+  _buildKeys(){
+    const k=document.getElementById('g4keys');k.innerHTML='';
+    this.PUNCTS.forEach(p=>{
+      const b=document.createElement('div');b.className='pKey';b.textContent=p;
+      b.onclick=()=>this._typeKey(p);
+      k.appendChild(b);
+    });
+  },
+
+  load(){
+    if(this.qi>=this.qs.length){this.done();return;}
+    const q=this.qs[this.qi];this.placed={};this.activeSlot=null;
+    const dots=document.getElementById('g4dots');
+    dots.innerHTML=this.qs.map((_,i)=>`<div class="qdot ${i<this.qi?'done':i===this.qi?'cur':''}"></div>`).join('');
+    document.getElementById('g4fb').textContent='';
+    document.getElementById('g4hint').classList.remove('show');
+
+    const sent=document.getElementById('g4sent');sent.innerHTML='';
+    q.text.forEach((part,i)=>{
+      if(part==='___'){
+        const slotIdx=q.slots.findIndex(s=>s.pos===i);
+        const sl=document.createElement('span');
+        sl.className='pSlot';sl.dataset.pos=i;sl.textContent='　';
+        sl.onclick=()=>this._selectSlot(i,sl);
+        sent.appendChild(sl);
+      }else{
+        const sp=document.createElement('span');sp.textContent=part;
+        sent.appendChild(sp);
+      }
+    });
+    // Auto-select first slot
+    const first=sent.querySelector('.pSlot');if(first)this._selectSlot(parseInt(first.dataset.pos),first);
+    startTimer('g4timer',State.timerSecs,()=>this.check());
+
+    const hasPK=State.students.some(s=>s.lvl==='b');
+    if(State.showHints&&hasPK){
+      document.getElementById('g4hint').textContent='💡 '+q.hint;
+      document.getElementById('g4hint').classList.add('show');
+    }
+  },
+
+  _selectSlot(pos,el){
+    document.querySelectorAll('.pSlot').forEach(s=>s.style.outline='');
+    this.activeSlot=pos;
+    el.style.outline='2px solid var(--pri)';
+  },
+
+  _typeKey(p){
+    if(this.activeSlot===null)return;
+    this.placed[this.activeSlot]=p;
+    const sl=document.querySelector(`.pSlot[data-pos="${this.activeSlot}"]`);
+    if(sl){sl.textContent=p;sl.classList.add('filled');}
+    // Move to next empty slot
+    const allSlots=document.querySelectorAll('.pSlot');
+    const current=Array.from(allSlots).findIndex(s=>parseInt(s.dataset.pos)===this.activeSlot);
+    for(let i=current+1;i<allSlots.length;i++){
+      const pos=parseInt(allSlots[i].dataset.pos);
+      if(!this.placed[pos]){this._selectSlot(pos,allSlots[i]);return;}
+    }
+  },
+
+  check(){
+    stopTimer();
+    const q=this.qs[this.qi];
+    const fb=document.getElementById('g4fb');
+    let correct=true;
+    q.slots.forEach(sl=>{
+      const slEl=document.querySelector(`.pSlot[data-pos="${sl.pos}"]`);
+      if(this.placed[sl.pos]===sl.ans){
+        if(slEl){slEl.classList.add('ok');slEl.classList.remove('err','filled');}
+      }else{
+        correct=false;
+        if(slEl){slEl.classList.add('err');slEl.classList.remove('ok');}
+      }
+    });
+    if(correct){
+      fb.innerHTML='✅ 全部正確！';fb.style.color='var(--ok)';
+      App.addScore(10);App.renderSB('g4sb');Reward.correct();
+      setTimeout(()=>this.next(),1600);
+    }else{
+      fb.innerHTML=`❌ 有些不對。提示：${q.hint}`;fb.style.color='var(--err)';Reward.wrong();
+    }
+  },
+
+  clear(){
+    this.placed={};this.activeSlot=null;
+    document.querySelectorAll('.pSlot').forEach(sl=>{
+      sl.textContent='　';sl.classList.remove('filled','ok','err');sl.style.outline='';
+    });
+    const first=document.querySelector('.pSlot');if(first)this._selectSlot(parseInt(first.dataset.pos),first);
+  },
+
+  next(){stopTimer();this.qi++;this.placed={};this.activeSlot=null;if(this.qi>=this.qs.length)this.done();else this.load();},
+
+  done(){
+    Reward.celebrate();
+    const btns=[{label:'再玩一次',fn:'G4.start()'},{label:'🏠 主頁',fn:'App.showHome()'}];
+    if(AI.key)btns.splice(1,0,{label:'🤖 AI新題',fn:'G4.generateAI()'});
+    showBanner('g4banner','g4bannerTxt','g4bannerBtns','🎉 標點符號完成！',btns);
+  },
+
+  async generateAI(){
+    hideBanner('g4banner');
+    document.getElementById('g4fb').innerHTML='<span style="color:var(--pri)">🤖 AI 生成中…</span>';
+    const q=await AI.genPunct();
+    if(q&&q.text&&q.slots){
+      this.qs.push(q);document.getElementById('g4fb').textContent='';
+      this.qi=this.qs.length-1;this.load();
+    }else{
+      const msg=AI.lastError||'生成失敗，請檢查 API Key';
+      document.getElementById('g4fb').innerHTML='<span style="color:var(--err)">❌ '+msg+'</span>';
+      setTimeout(()=>G4.start(),3500);
+    }
+  },
+};
+
+/* ══ G5 量詞 ══════════════════════════════════════════════════════════ */
+const G5={
+  qi:0,qs:[],answered:false,
+
+  start(){
+    this.qi=0;this.answered=false;
+    this.qs=[...MEASURE_QS].sort(()=>Math.random()-.5);
+    hideBanner('g5banner');App.showScreen('g5');App.renderSB('g5sb');this.load();
+  },
+
+  load(){
+    if(this.qi>=this.qs.length){this.done();return;}
+    const q=this.qs[this.qi];this.answered=false;
+    const dots=document.getElementById('g5dots');
+    dots.innerHTML=this.qs.map((_,i)=>`<div class="qdot ${i<this.qi?'done':i===this.qi?'cur':''}"></div>`).join('');
+    document.getElementById('g5fb').textContent='';
+
+    document.getElementById('g5q').innerHTML=
+      `<div style="font-size:50px;margin-bottom:12px;">${q.e}</div>`+
+      q.s.map(p=>p==='___'?'<span class="mwBlank">___</span>':p).join('');
+
+    const opts=document.getElementById('g5opts');opts.innerHTML='';
+    [...q.opts].sort(()=>Math.random()-.5).forEach(opt=>{
+      const b=document.createElement('div');b.className='mwOpt';b.textContent=opt;
+      b.onclick=()=>{if(!this.answered)this.check(opt,b);};
+      opts.appendChild(b);
+    });
+  },
+
+  check(opt,btn){
+    const q=this.qs[this.qi];this.answered=true;
+    const fb=document.getElementById('g5fb');
+    if(opt===q.a){
+      btn.className='mwOpt correct pop';
+      fb.innerHTML='✅ 正確！';fb.style.color='var(--ok)';
+      App.addScore(8);App.renderSB('g5sb');Reward.correct();
+      setTimeout(()=>this.next(),1400);
+    }else{
+      btn.className='mwOpt wrong';
+      fb.innerHTML=`❌ 不對！答案是「${q.a}」`;fb.style.color='var(--err)';
+      document.querySelectorAll('.mwOpt').forEach(b=>{if(b.textContent===q.a)b.className='mwOpt correct';});
+      Reward.wrong();setTimeout(()=>this.next(),2000);
+    }
+  },
+
+  next(){this.qi++;this.answered=false;if(this.qi>=this.qs.length)this.done();else this.load();},
+
+  done(){
+    Reward.celebrate();
+    const btns=[{label:'再玩一次',fn:'G5.start()'},{label:'🏠 主頁',fn:'App.showHome()'}];
+    if(AI.key)btns.splice(1,0,{label:'🤖 AI新題',fn:'G5.generateAI()'});
+    showBanner('g5banner','g5bannerTxt','g5bannerBtns','🎉 量詞練習完成！太棒了！',btns);
+  },
+
+  async generateAI(){
+    hideBanner('g5banner');
+    document.getElementById('g5fb').innerHTML='<span style="color:var(--pri)">🤖 AI 生成中…</span>';
+    const q=await AI.genMW();
+    if(q&&q.s&&q.a&&q.opts&&q.e){
+      this.qs.push(q);document.getElementById('g5fb').textContent='';
+      this.qi=this.qs.length-1;this.answered=false;this.load();
+    }else{
+      const msg=AI.lastError||'生成失敗，請檢查 API Key';
+      document.getElementById('g5fb').innerHTML='<span style="color:var(--err)">❌ '+msg+'</span>';
+      setTimeout(()=>G5.start(),3500);
+    }
+  },
+};
+
+/* ══ G6 閱讀理解 ══════════════════════════════════════════════════════ */
+const G6={
+  ri:0,answers:{},
+
+  start(){
+    this.ri=0;this.answers={};
+    hideBanner('g6banner');App.showScreen('g6');App.renderSB('g6sb');this.load();
+  },
+
+  load(){
+    if(this.ri>=READINGS.length){this.done();return;}
+    const r=READINGS[this.ri];this.answers={};
+    document.getElementById('g6info').textContent=`📚 ${r.title} (${r.ch}) — 第${this.ri+1}/${READINGS.length}篇`;
+    const dots=document.getElementById('g6dots');
+    dots.innerHTML=READINGS.map((_,i)=>`<div class="qdot ${i<this.ri?'done':i===this.ri?'cur':''}"></div>`).join('');
+    document.getElementById('g6text').textContent=r.text;
+    document.getElementById('g6fb').textContent='';
+    App.renderSB('g6sb');
+
+    const qsEl=document.getElementById('g6qs');qsEl.innerHTML='';
+    r.qs.forEach((q,qi)=>{
+      const div=document.createElement('div');div.className='rdQ fadeIn';
+      if(q.type==='mc'){
+        div.innerHTML=`<div class="rdQT">${qi+1}. ${q.q}</div><div class="rdOpts">${
+          q.opts.map((o,oi)=>`<div class="rdOpt" data-qi="${qi}" data-oi="${oi}" onclick="G6._mc(${qi},${oi},this)">${o}</div>`).join('')
+        }</div>`;
+      }else{
+        div.innerHTML=`<div class="rdQT">${qi+1}. ${q.q}</div>
+          <input class="rdFill" data-qi="${qi}" placeholder="請輸入答案" oninput="G6._fill(${qi},this.value)">`;
+      }
+      qsEl.appendChild(div);
+    });
+  },
+
+  _mc(qi,oi,el){
+    const r=READINGS[this.ri];
+    document.querySelectorAll(`.rdOpt[data-qi="${qi}"]`).forEach(o=>o.classList.remove('sel'));
+    el.classList.add('sel');el.style.borderColor='var(--pri)';
+    this.answers[qi]={type:'mc',val:oi,correct:oi===r.qs[qi].ans};
+  },
+
+  _fill(qi,val){
+    const r=READINGS[this.ri];const q=r.qs[qi];
+    this.answers[qi]={type:'fill',val,correct:val.trim()===q.a};
+  },
+
+  check(){
+    const r=READINGS[this.ri];
+    let correct=0,total=r.qs.length;
+    r.qs.forEach((q,qi)=>{
+      const ans=this.answers[qi];
+      if(!ans)return;
+      if(q.type==='mc'){
+        document.querySelectorAll(`.rdOpt[data-qi="${qi}"]`).forEach((o,oi)=>{
+          if(oi===q.ans)o.classList.add('correct');
+          else if(oi===ans.val&&oi!==q.ans)o.classList.add('wrong');
+        });
+        if(ans.correct)correct++;
+      }else{
+        const inp=document.querySelector(`.rdFill[data-qi="${qi}"]`);
+        if(ans.correct){if(inp)inp.style.borderColor='var(--ok)';correct++;}
+        else{if(inp){inp.style.borderColor='var(--err)';inp.placeholder=`答案：${q.a}`;}}
+      }
+    });
+    const fb=document.getElementById('g6fb');
+    const pts=correct*8;
+    fb.innerHTML=`${correct===total?'🎉':'📝'} ${correct}/${total} 正確！+${pts}⭐`;
+    fb.style.color=correct===total?'var(--ok)':'var(--warn)';
+    if(pts>0){App.addScore(pts);App.renderSB('g6sb');}
+    if(correct>0)Reward.correct();
+    setTimeout(()=>this.next(),2400);
+  },
+
+  next(){this.ri++;this.answers={};if(this.ri>=READINGS.length)this.done();else this.load();},
+
+  done(){
+    Reward.celebrate();
+    showBanner('g6banner','g6bannerTxt','g6bannerBtns','🎉 閱讀理解全部完成！',
+      [{label:'再玩一次',fn:'G6.start()'},{label:'🏠 主頁',fn:'App.showHome()'}]);
+  },
+};
+
+/* ══ LEADERBOARD ══════════════════════════════════════════════════════ */
+const LB={
+  show(){
+    App.showScreen('lb');
+    const sorted=[...State.students].sort((a,b)=>b.score-a.score);
+    const medals=['🥇','🥈','🥉'];
+    document.getElementById('lbList').innerHTML=sorted.map((s,i)=>`
+      <div class="lbRow">
+        <div class="lbRk">${medals[i]||'#'+(i+1)}</div>
+        <div class="lbNm">${s.name} <span style="font-size:12px;color:var(--muted);">(${s.lvl==='b'?'程度B':'程度A'})</span></div>
+        <div class="lbSc">${s.score}⭐</div>
+      </div>`).join('');
+  },
+};
+
+/* ══ INIT ══════════════════════════════════════════════════════════ */
+// Pre-populate 2 student inputs on startup
+App.addStartInput();App.addStartInput();
+</script>
+</body>
+</html>
