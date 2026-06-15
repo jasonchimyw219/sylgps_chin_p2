@@ -210,6 +210,20 @@ body{font-family:'Noto Sans TC',sans-serif,system-ui;background:var(--bg);color:
   .matchGrid{grid-template-columns:1fr 1fr;}
   .matchWord{font-size:18px;padding:10px 6px;}
 }
+
+/* Streak notification */
+.streakNotif{position:fixed;top:80px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,#F39C12,#E67E22);color:#fff;
+  padding:10px 24px;border-radius:24px;font-weight:900;font-size:18px;
+  z-index:2000;animation:pop .4s ease;box-shadow:0 4px 20px rgba(243,156,18,.5);}
+/* Mini leaderboard on home */
+.lbMini{background:var(--bg2);border-radius:var(--rad);padding:14px 16px;
+  box-shadow:var(--sha);margin-bottom:14px;}
+.lbMini h3{font-size:15px;font-weight:800;color:var(--pri);margin-bottom:8px;}
+.lbMiniRow{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.lbMiniRk{font-size:16px;min-width:28px;}
+.lbMiniNm{flex:1;font-size:15px;font-weight:700;}
+.lbMiniSc{font-size:16px;font-weight:900;color:var(--pri);}
 </style>
 </head>
 <body>
@@ -235,6 +249,7 @@ body{font-family:'Noto Sans TC',sans-serif,system-ui;background:var(--bg);color:
     </div>
   </div>
   <div class="sbArea" id="sbHome"></div>
+  <div class="lbMini" id="lbMini"></div>
   <div class="gameGrid">
     <div class="gameCard gc1" onclick="G1.start()"><div class="gcIco">🎴</div><div class="gcNm">詞語配對</div><div class="gcSub">配對詞語與解釋</div></div>
     <div class="gameCard gc2" onclick="G2.start()"><div class="gcIco">✏️</div><div class="gcNm">填空練習</div><div class="gcSub">選詞填入句子</div></div>
@@ -357,7 +372,7 @@ body{font-family:'Noto Sans TC',sans-serif,system-ui;background:var(--bg);color:
     </div>
   </div>
   <div class="sbArea" id="g3sb"></div>
-  <div style="font-size:14px;color:var(--muted);margin-bottom:6px;">把詞語卡拖到方框內，排列成正確句子：</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:6px;">點擊詞語卡加入方框，再次點擊可移除，排列成正確句子：</div>
   <div class="sentB" id="g3builder"></div>
   <div class="fb" id="g3fb"></div>
   <div class="hintBox" id="g3hint"></div>
@@ -399,6 +414,7 @@ body{font-family:'Noto Sans TC',sans-serif,system-ui;background:var(--bg);color:
     <div class="ghT">🔢 量詞選擇</div>
     <div style="display:flex;gap:8px;align-items:center;">
       <div class="qdots" id="g5dots"></div>
+      <div class="timerBox" id="g5timer">⏱</div>
       <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
     </div>
   </div>
@@ -418,6 +434,7 @@ body{font-family:'Noto Sans TC',sans-serif,system-ui;background:var(--bg);color:
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <div class="qdots" id="g6dots"></div>
+      <div class="timerBox" id="g6timer">⏱</div>
       <button class="btn bOut bSm" onclick="App.showHome()">← 返回</button>
     </div>
   </div>
@@ -751,7 +768,7 @@ function loadP2Data(){
     CH06:{label:'活動事項',emoji:'🏁',cls:'ch4',words:[
       {w:'領隊',e:'team leader',h:'帶領隊伍的人'},
       {w:'事項',e:'matters/items',h:'要注意的事情'},
-      {w:'甜圈',e:'doughnut',h:'圓圈形的甜點'},
+      {w:'甜甜圈',e:'doughnut',h:'圓圈形的甜點'},
       {w:'額頭',e:'forehead',h:'臉上眉毛以上的部分'},
       {w:'宣布',e:'to announce',h:'公開告訴大家'},
       {w:'注意',e:'to pay attention',h:'留心看或聽'},
@@ -814,7 +831,7 @@ function loadP2Data(){
     {ch:'CH01',s:['溫習時要','BLANK','精神，不能東張西望。'],a:'集中',pool:['集中','談笑','特別','頑皮'],h:'專心做一件事',e:'Concentrate when revising.'},
     {ch:'CH01',s:['這份生日禮物十分','BLANK','，我會好好保存。'],a:'特別',pool:['特別','出色','悄悄','漫畫'],h:'不普通，很不同',e:'This gift is special.'},
     {ch:'CH01',s:['上課時不要','BLANK','，要留心聽講。'],a:'東張西望',pool:['東張西望','談笑','集中','出色'],h:'到處看，不專心',e:'Do not look around in class.'},
-    {ch:'CH01',s:['同學們在操場上','BLANK','，氣氛很輕鬆。'],a:'談笑',pool:['談笑','悄悄','任務','頑皮'],h:'一邊說話一邊笑',e:'Students chatted and laughed.'},
+    {ch:'CH01',s:['公園裡的長者們一邊下棋，一邊輕鬆地','BLANK','，氣氛十分融洽。'],a:'談笑',pool:['談笑','悄悄','任務','頑皮'],h:'一邊說話一邊笑',e:'The elders chatted and laughed.'},
     {ch:'CH02',s:['校長','BLANK','地提醒我們要誠實。'],a:'語重心長',pool:['語重心長','重新','不禁','錯誤'],h:'很認真地勸告',e:'The principal gave earnest advice.'},
     {ch:'CH02',s:['我','BLANK','這道題目，便請老師再講一次。'],a:'不明白',pool:['不明白','同意','道歉','行動'],h:'不知道意思',e:'I do not understand this question.'},
     {ch:'CH02',s:['做錯事後，哥哥主動向媽媽','BLANK','。'],a:'道歉',pool:['道歉','同意','取','鑄造'],h:'做錯後說對不起',e:'He apologised to Mum.'},
@@ -829,16 +846,16 @@ function loadP2Data(){
     {ch:'CH06',s:['出發前，','BLANK','向大家講解路線。'],a:'領隊',pool:['領隊','事項','額頭','甜圈'],h:'帶領隊伍的人',e:'The leader explained the route.'},
     {ch:'CH06',s:['老師把旅行的注意','BLANK','寫在白板上。'],a:'事項',pool:['事項','宣布','開始','滿足'],h:'要注意的事情',e:'The teacher wrote the matters down.'},
     {ch:'CH06',s:['校長在禮堂','BLANK','比賽結果。'],a:'宣布',pool:['宣布','注意','搖擺','開始'],h:'公開告訴大家',e:'The principal announced the results.'},
-    {ch:'CH06',s:['聽講時要','BLANK','，不要和同學說話。'],a:'注意',pool:['注意','滿足','甜圈','額頭'],h:'留心看或聽',e:'Pay attention while listening.'},
+    {ch:'CH06',s:['聽講時要','BLANK','精神，不要和同學說話。'],a:'集中',pool:['集中','滿足','甜甜圈','額頭'],h:'專心做一件事',e:'Concentrate while listening.'},
     {ch:'CH06',s:['經過一星期練習，壁報終於','BLANK','。'],a:'大功告成',pool:['大功告成','開始','宣布','搖擺'],h:'重要的事完成了',e:'The display board was finally done.'},
     {ch:'CH07',s:['公園的新','BLANK','吸引了很多小朋友。'],a:'設施',pool:['設施','滑梯','長廊','環保'],h:'給人使用的設備',e:'The new facilities attracted children.'},
     {ch:'CH07',s:['我們要自備水樽，做個','BLANK','的學生。'],a:'環保',pool:['環保','怡人','滾動','訓練'],h:'保護環境',e:'Be eco-friendly students.'},
     {ch:'CH07',s:['妹妹坐在','BLANK','上，開心地滑下來。'],a:'滑梯',pool:['滑梯','地毯','設施','長廊'],h:'可以滑下來的遊樂設施',e:'She slid down the slide.'},
-    {ch:'CH08',s:['過馬路前，我們要站在','BLANK','旁等候。'],a:'行人道',pool:['行人道','馬路','推車','閃亮'],h:'行人走的路',e:'Wait by the pavement.'},
-    {ch:'CH08',s:['救護車發出','BLANK','的聲音，大家立刻讓路。'],a:'急促',pool:['急促','閃亮','移動','共享'],h:'又快又急',e:'The ambulance made urgent sounds.'},
+    {ch:'CH08',s:['過馬路前，我們要在','BLANK','上等候。'],a:'行人道',pool:['行人道','馬路','推車','閃亮'],h:'行人走的路',e:'Wait on the pavement.'},
+    {ch:'CH08',s:['救護車發出','BLANK','的鳴笛聲，大家立刻讓路。'],a:'急促',pool:['急促','閃亮','移動','共享'],h:'又快又急',e:'The ambulance sounded urgent.'},
     {ch:'CH08',s:['螢幕上','BLANK','着安全短片。'],a:'播放',pool:['播放','移動','共享','秒速'],h:'把聲音或影片放出來',e:'The screen played a safety video.'},
-    {ch:'CH09',s:['保安員在校門口','BLANK','，保護同學安全。'],a:'守衛',pool:['守衛','巡邏','安排','留意'],h:'保護地方的人',e:'The guard kept watch.'},
-    {ch:'CH09',s:['姐姐用道理','BLANK','弟弟先完成家課。'],a:'說服',pool:['說服','疑惑','機會','辦法'],h:'用道理叫人同意',e:'She persuaded her brother.'},
+    {ch:'CH09',s:['保安員在校門口','BLANK','，保護同學安全。'],a:'巡邏',pool:['巡邏','守衛','安排','留意'],h:'四處查看安全',e:'The guard patrolled.'},
+    {ch:'CH09',s:['姐姐','BLANK','弟弟先完成家課。'],a:'說服',pool:['說服','疑惑','機會','辦法'],h:'用道理叫人同意',e:'She persuaded her brother.'},
     {ch:'CH09',s:['天色','BLANK','變暗，我們趕快回家。'],a:'忽然',pool:['忽然','安排','巡邏','留意'],h:'事情來得很快',e:'The sky suddenly darkened.'},
     {ch:'CH10',s:['運動會上，大家都不太在意','BLANK','。'],a:'勝負',pool:['勝負','掌聲','突破','彩霞'],h:'比賽的結果',e:'They did not care much about winning or losing.'},
     {ch:'CH10',s:['弟弟不小心','BLANK','，膝蓋擦傷了。'],a:'跌倒',pool:['跌倒','趕緊','清毒','覺醒'],h:'站不穩而倒下',e:'He fell down.'},
@@ -862,8 +879,8 @@ function loadP2Data(){
     {ch:'CH07',words:['我們','要','攜帶','環保','水樽','。'],correct:'我們要攜帶環保水樽。',en:'We should carry an eco-friendly bottle.'},
     {ch:'CH07',words:['這條','長廊','的','環境','十分','怡人','。'],correct:'這條長廊的環境十分怡人。',en:'This corridor is pleasant.'},
     {ch:'CH08',words:['過','馬路','前','要','留心','車輛','。'],correct:'過馬路前要留心車輛。',en:'Pay attention before crossing the road.'},
-    {ch:'CH08',words:['行人','應該','使用','行人道','。'],correct:'行人應該使用行人道。',en:'Pedestrians should use the pavement.'},
-    {ch:'CH08',words:['螢幕','正在','播放','安全','短片','。'],correct:'螢幕正在播放安全短片。',en:'The screen is playing a safety video.'},
+    {ch:'CH08',words:['媽媽叮囑弟弟，','在行人路上','行走時','不要','突然','衝出馬路','。'],correct:'媽媽叮囑弟弟，在行人路上行走時不要突然衝出馬路。',en:'Mum reminded brother not to suddenly run onto the road.'},
+    {ch:'CH08',words:['螢幕上','正播放','一輯','安全教育','短片','。'],correct:'螢幕上正播放一輯安全教育短片。',en:'The screen is showing a safety education video.'},
     {ch:'CH09',words:['守衛','每天','在','校園','巡邏','。'],correct:'守衛每天在校園巡邏。',en:'The guard patrols the campus every day.'},
     {ch:'CH09',words:['姐姐','想到','一個','好','辦法','。'],correct:'姐姐想到一個好辦法。',en:'Sister thought of a good solution.'},
     {ch:'CH09',words:['我們','要','留意','老師','的','安排','。'],correct:'我們要留意老師的安排。',en:'We should note the teacher’s arrangement.'},
@@ -881,7 +898,7 @@ function loadP2Data(){
     {text:['小文很勇敢','___','他願意上台表演','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'分句停頓用逗號'},
     {text:['哇','___','這個設施真有趣','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'驚喜語氣用感嘆號'},
     {text:['妹妹問','___','___','這是誰的漫畫','___','___'],slots:[{pos:1,ans:'：'},{pos:2,ans:'「'},{pos:4,ans:'？'},{pos:5,ans:'」'}],hint:'問話用問號'},
-    {text:['校園裡有課室','___','禮堂','___','圖書館','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'、'},{pos:5,ans:'。'}],hint:'列舉地方用頓號'},
+    {text:['校園裡有課室','___','禮堂和圖書館','___'],slots:[{pos:1,ans:'、'},{pos:3,ans:'。'}],hint:'列舉三項事物，最後兩項之間用「和」連接，前面用「、」分隔'},
     {text:['哥哥跌倒了','___','媽媽趕緊拿來急救包','___'],slots:[{pos:1,ans:'，'},{pos:3,ans:'。'}],hint:'兩個分句用逗號分隔'},
     {text:['你明白老師的安排嗎','___'],slots:[{pos:1,ans:'？'}],hint:'問句用問號'},
     {text:['太好了','___','我們終於大功告成了','___'],slots:[{pos:1,ans:'！'},{pos:3,ans:'！'}],hint:'高興語氣用感嘆號'},
@@ -908,11 +925,11 @@ function loadP2Data(){
     {s:['老師派了一','___','工作紙。'],a:'張',opts:['張','本','個','條'],e:'📄'},
     {s:['操場旁有一','___','長廊。'],a:'條',opts:['條','張','本','隻'],e:'🏫'},
     {s:['媽媽買了一','___','泡麵。'],a:'包',opts:['包','杯','個','份'],e:'🍜'},
-    {s:['妹妹吃了一','___','甜圈。'],a:'個',opts:['個','粒','條','張'],e:'🍩'},
+    {s:['妹妹吃了一','___','甜甜圈。'],a:'個',opts:['個','粒','條','張'],e:'🍩'},
     {s:['桌上有一','___','急救包。'],a:'個',opts:['個','份','本','張'],e:'🧰'},
     {s:['我喝了一','___','果汁。'],a:'杯',opts:['杯','包','個','條'],e:'🥤'},
     {s:['樹上停着一','___','小鳥。'],a:'隻',opts:['隻','條','個','朵'],e:'🐦'},
-    {s:['我們走過一','___','馬路。'],a:'條',opts:['條','張','本','隻'],e:'🛣️'},
+    {s:['公園外有一','___','馬路。'],a:'條',opts:['條','張','本','隻'],e:'🛣️'},
     {s:['爸爸看了一','___','報紙。'],a:'份',opts:['份','本','張','個'],e:'📰'},
     {s:['同學寫了一','___','日記。'],a:'篇',opts:['篇','本','張','條'],e:'📓'},
     {s:['書包裡有一','___','字典。'],a:'本',opts:['本','張','份','個'],e:'📖'},
@@ -927,7 +944,7 @@ function loadP2Data(){
     {s:['我看見一','___','小狗。'],a:'隻',opts:['隻','條','個','朵'],e:'🐶'},
     {s:['她拿着一','___','毛巾。'],a:'條',opts:['條','張','本','個'],e:'🧣'},
     {s:['爸爸買了一','___','書包。'],a:'個',opts:['個','本','張','份'],e:'🎒'},
-    {s:['同學交了一','___','報告。'],a:'篇',opts:['篇','本','份','張'],e:'📝'},
+    {s:['同學交了一','___','報告。'],a:'份',opts:['份','篇','本','張'],e:'📝'},
     {s:['牆上貼了一','___','相片。'],a:'張',opts:['張','個','本','條'],e:'🖼️'},
     {s:['妹妹穿了一','___','裙。'],a:'條',opts:['條','件','張','隻'],e:'👗'},
     {s:['草地上有一','___','兔子。'],a:'隻',opts:['隻','條','個','朵'],e:'🐰'},
@@ -937,12 +954,12 @@ function loadP2Data(){
   ];
   const p2Readings=[
     {title:'特別的任務',ch:'CH01',text:'今天，老師交給小組一項特別的任務：設計一本介紹校園的漫畫。小明一開始東張西望，沒有集中精神。組長語氣溫和地提醒他，大家才一起想辦法。最後，他們分工合作，把課室、圖書館和操場畫進漫畫裡。老師稱讚他們做得出色。',qs:[{type:'mc',q:'老師交給小組甚麼任務？',opts:['打掃課室','設計漫畫','參加跑步','播放短片'],ans:1},{type:'mc',q:'小明一開始怎樣？',opts:['集中精神','東張西望','立即道歉','大功告成'],ans:1},{type:'mc',q:'大家用甚麼方法完成任務？',opts:['分工合作','拒絕參加','悄悄離開','重新考試'],ans:0},{type:'mc',q:'老師覺得他們做得怎樣？',opts:['錯誤','陌生','出色','急促'],ans:2}]},
-    {title:'勇敢道歉',ch:'CH02',text:'小浩不小心弄壞了同學的尺子，心裡十分不安。爸爸語重心長地說：「做錯事後，要勇敢承認錯誤。」小浩聽後不禁低下頭。第二天，他取出新尺子，向同學道歉。同學同意原諒他，兩人重新成為好朋友。',qs:[{type:'mc',q:'小浩弄壞了甚麼？',opts:['漫畫','尺子','甜圈','急救包'],ans:1},{type:'mc',q:'爸爸怎樣提醒小浩？',opts:['語重心長地','東張西望地','輕快地','忽然地'],ans:0},{type:'mc',q:'小浩第二天做了甚麼？',opts:['拒絕同學','向同學道歉','參加比賽','播放短片'],ans:1},{type:'mc',q:'故事主要教我們甚麼？',opts:['要承認錯誤','要多吃甜圈','要跑得最快','要留在長廊'],ans:0}]},
-    {title:'陌生的新同學',ch:'CH05',text:'班上來了一位新同學，他看見一張張陌生的面孔，站在門口不敢進來。班長立即走上前，輕快地向他打招呼，還邀請他參加小組遊戲。新同學本來想拒絕，但看見大家友善的笑容，便勇敢地加入。放學時，他高興地說：「今天真溫暖！」',qs:[{type:'mc',q:'新同學為甚麼不敢進來？',opts:['沒有帶書包','看見陌生面孔','不想吃泡麵','找不到馬路'],ans:1},{type:'mc',q:'班長立即做了甚麼？',opts:['拿急救包','打招呼','重新考試','清毒傷口'],ans:1},{type:'mc',q:'新同學最後怎樣？',opts:['拒絕所有人','勇敢加入遊戲','跌倒了','去巡邏'],ans:1},{type:'mc',q:'哪個詞語形容班長的語氣？',opts:['輕快','急促','疑惑','頑皮'],ans:0}]},
-    {title:'活動開始了',ch:'CH06',text:'星期五下午，學校舉行親子遊戲日。領隊先宣布各項注意事項，提醒大家不要在走廊奔跑。第一個遊戲是用額頭夾着甜圈走到終點，同學們一邊搖擺一邊前進，場面十分有趣。活動結束後，大家都覺得滿足，老師也說：「今天大功告成了！」',qs:[{type:'mc',q:'領隊先宣布甚麼？',opts:['注意事項','考試分數','漫畫內容','天氣報告'],ans:0},{type:'mc',q:'第一個遊戲要用哪裡夾甜圈？',opts:['手掌','額頭','腳尖','肩膀'],ans:1},{type:'mc',q:'同學們前進時怎樣？',opts:['搖擺','巡邏','道歉','傳送'],ans:0},{type:'mc',q:'活動結束後，大家感到怎樣？',opts:['滿足','陌生','疑惑','刺眼'],ans:0}]},
+    {title:'勇敢道歉',ch:'CH02',text:'小浩不小心弄壞了同學的尺子，心裡十分不安。爸爸語重心長地說：「做錯事後，要勇敢承認錯誤。」小浩聽後不禁低下頭。第二天，他取出新尺子，向同學道歉。同學原諒了他，兩人重新成為好朋友。',qs:[{type:'mc',q:'小浩弄壞了甚麼？',opts:['漫畫','尺子','甜圈','急救包'],ans:1},{type:'mc',q:'爸爸怎樣提醒小浩？',opts:['語重心長地','東張西望地','輕快地','忽然地'],ans:0},{type:'mc',q:'小浩第二天做了甚麼？',opts:['拒絕同學','向同學道歉','參加比賽','播放短片'],ans:1},{type:'mc',q:'故事主要教我們甚麼？',opts:['要承認錯誤','要多吃甜圈','要跑得最快','要留在長廊'],ans:0}]},
+    {title:'陌生的新同學',ch:'CH05',text:'班上來了一位新同學，他看見一張張陌生的面孔，站在門口不敢進來。班長立即走上前，輕快地向他打招呼，還邀請他參加小組遊戲。新同學本來想拒絕，但看見大家友善的笑容，便勇敢地加入。放學時，他高興地說：「班上的氣氛真溫暖！」',qs:[{type:'mc',q:'新同學為甚麼不敢進來？',opts:['沒有帶書包','看見陌生面孔','不想吃泡麵','找不到馬路'],ans:1},{type:'mc',q:'班長立即做了甚麼？',opts:['拿急救包','打招呼','重新考試','清毒傷口'],ans:1},{type:'mc',q:'新同學最後怎樣？',opts:['拒絕所有人','勇敢加入遊戲','跌倒了','去巡邏'],ans:1},{type:'mc',q:'哪個詞語形容班長的語氣？',opts:['輕快','急促','疑惑','頑皮'],ans:0}]},
+    {title:'活動開始了',ch:'CH06',text:'星期五下午，學校舉行親子遊戲日。領隊先宣布各項注意事項，提醒大家不要在走廊奔跑。第一個遊戲是用額頭夾着甜甜圈走到終點，同學們一邊搖擺一邊前進，場面十分有趣。活動結束後，大家都覺得滿足，老師也說：「今天的活動圓滿結束！」',qs:[{type:'mc',q:'領隊先宣布甚麼？',opts:['注意事項','考試分數','漫畫內容','天氣報告'],ans:0},{type:'mc',q:'第一個遊戲要用哪裡夾甜甜圈？',opts:['手掌','額頭','腳尖','肩膀'],ans:1},{type:'mc',q:'同學們前進時怎樣？',opts:['搖擺','巡邏','道歉','傳送'],ans:0},{type:'mc',q:'活動結束後，大家感到怎樣？',opts:['滿足','陌生','疑惑','刺眼'],ans:0}]},
     {title:'環保公園',ch:'CH07',text:'新公園開放了，裡面有滑梯、長廊和休息區等設施。老師帶同學參觀時，提醒大家要攜帶環保水樽，不要使用太多即棄用品。長廊旁種了很多花草，環境十分怡人。小美說：「如果大家一起保護公園，這裡一定會更美麗。」',qs:[{type:'mc',q:'新公園有甚麼設施？',opts:['滑梯和長廊','只有課室','只有馬路','急救包'],ans:0},{type:'mc',q:'老師提醒大家攜帶甚麼？',opts:['環保水樽','泡麵','漫畫','甜圈'],ans:0},{type:'mc',q:'長廊旁的環境怎樣？',opts:['怡人','陌生','急促','錯誤'],ans:0},{type:'mc',q:'這篇短文主要提醒我們甚麼？',opts:['保護環境','爭勝負','拒絕活動','重新道歉'],ans:0}]},
     {title:'安全過馬路',ch:'CH08',text:'早上，媽媽推着推車帶妹妹上學。走到馬路旁，交通燈忽然閃亮起來，車輛急促地駛過。媽媽沒有立刻過路，而是在行人道上等候。旁邊的螢幕正在播放安全短片，提醒行人要留意車輛。妹妹說：「我明白了，安全比速度重要。」',qs:[{type:'mc',q:'媽媽在馬路旁做甚麼？',opts:['立即跑過去','在行人道等候','參加比賽','吃甜圈'],ans:1},{type:'mc',q:'車輛怎樣駛過？',opts:['急促地','悄悄地','輕快地','語重心長地'],ans:0},{type:'mc',q:'螢幕正在播放甚麼？',opts:['安全短片','漫畫故事','比賽結果','天氣報告'],ans:0},{type:'mc',q:'妹妹明白了甚麼？',opts:['安全比速度重要','勝負最重要','陌生人都可怕','要東張西望'],ans:0}]},
-    {title:'校園守衛',ch:'CH09',text:'學校的守衛每天在校園巡邏，留意有沒有陌生人進入。一天，他忽然看見一個小朋友站在門口，樣子十分疑惑。守衛沒有責罵他，而是問清楚情況，再安排老師帶他回課室。原來小朋友剛轉校，不知道上課地點。老師說守衛很細心。',qs:[{type:'mc',q:'守衛每天做甚麼？',opts:['巡邏','畫漫畫','吃泡麵','滾動'],ans:0},{type:'mc',q:'小朋友的樣子怎樣？',opts:['疑惑','滿足','出色','怡人'],ans:0},{type:'mc',q:'守衛怎樣處理？',opts:['問清楚再安排','立即拒絕','播放音樂','重新比賽'],ans:0},{type:'mc',q:'老師覺得守衛怎樣？',opts:['細心','頑皮','急促','陌生'],ans:0}]},
+    {title:'校園保安',ch:'CH09',text:'學校的保安每天在校園巡邏，留意有沒有陌生人進入。一天，他忽然看見一個小朋友站在門口，樣子十分疑惑。守衛沒有責罵他，而是問清楚情況，再安排老師帶他回課室。原來小朋友剛轉校，不知道上課地點。老師說守衛很細心。',qs:[{type:'mc',q:'保安每天做甚麼？',opts:['巡邏','畫漫畫','吃泡麵','滾動'],ans:0},{type:'mc',q:'小朋友的樣子怎樣？',opts:['疑惑','滿足','出色','怡人'],ans:0},{type:'mc',q:'守衛怎樣處理？',opts:['問清楚再安排','立即拒絕','播放音樂','重新比賽'],ans:0},{type:'mc',q:'老師覺得保安怎樣？',opts:['細心','頑皮','急促','陌生'],ans:0}]},
     {title:'掌聲之後',ch:'CH10',text:'運動會上，小杰在接力賽中跌倒了。大家以為他會放棄，但他趕緊站起來，繼續跑向終點。雖然他的隊伍沒有取得勝利，台下仍響起熱烈的掌聲。老師拿來急救包，替他清毒傷口。小杰說：「我今天最大的突破，就是沒有放棄。」',qs:[{type:'mc',q:'小杰在甚麼比賽中跌倒？',opts:['接力賽','朗誦比賽','漫畫比賽','跳舞比賽'],ans:0},{type:'mc',q:'跌倒後，小杰怎樣做？',opts:['繼續跑向終點','拒絕站起來','立即回家','東張西望'],ans:0},{type:'mc',q:'台下響起甚麼？',opts:['掌聲','急促聲','播放聲','錯誤聲'],ans:0},{type:'mc',q:'小杰認為最大的突破是甚麼？',opts:['沒有放棄','吃了甜圈','拿了第一','重新道歉'],ans:0}]}
   ];
   Object.keys(VOCAB).forEach(k=>delete VOCAB[k]);
@@ -1025,6 +1042,7 @@ const AI={
 /* ══ STATE ══════════════════════════════════════════════════════════ */
 const State={
   students:[],soundOn:true,darkMode:false,showEn:true,showHints:true,timerSecs:0,activeStudent:0,
+  streak:0,
 };
 
 /* ══ SOUND ══════════════════════════════════════════════════════════ */
@@ -1074,21 +1092,51 @@ const Reward={
 };
 
 /* ══ TIMER ══════════════════════════════════════════════════════════ */
-let _timer=null;
-function startTimer(id,secs,onEnd){
-  clearInterval(_timer);
-  const el=document.getElementById(id);
-  if(!el)return;
-  if(!secs){el.style.display='none';return;}
-  el.style.display='';
-  let t=secs;
-  el.textContent='⏱ '+t;
-  _timer=setInterval(()=>{
-    t--;el.textContent='⏱ '+t;
-    if(t<=0){clearInterval(_timer);if(onEnd)onEnd();}
-  },1000);
+// Per-game timer configs: def=default seconds, tiers=[{t:elapsedSecs,p:points}]
+const GAME_TIMER={
+  g2:{def:10,tiers:[{t:3,p:10},{t:5,p:8},{t:7,p:6},{t:99,p:4}]},
+  g3:{def:25,tiers:[{t:10,p:12},{t:17,p:9},{t:25,p:6},{t:99,p:3}]},
+  g4:{def:15,tiers:[{t:5,p:10},{t:10,p:8},{t:15,p:6},{t:99,p:3}]},
+  g5:{def:10,tiers:[{t:3,p:8},{t:5,p:6},{t:10,p:4},{t:99,p:2}]},
+  g6:{def:60,tiers:[{t:20,p:8},{t:35,p:6},{t:60,p:4},{t:99,p:2}]},
+};
+let _timerInt=null,_qStart=0;
+
+function getTimedPts(gameId){
+  const cfg=GAME_TIMER[gameId];if(!cfg)return 10;
+  const elapsed=(Date.now()-_qStart)/1000;
+  return (cfg.tiers.find(t=>elapsed<=t.t)||cfg.tiers[cfg.tiers.length-1]).p;
 }
-function stopTimer(){clearInterval(_timer);}
+
+function startQTimer(elId,gameId,onEnd){
+  clearInterval(_timerInt);_qStart=Date.now();
+  const el=document.getElementById(elId);if(!el)return;
+  const cfg=GAME_TIMER[gameId]||{def:30,tiers:[]};
+  const total=State.timerSecs>0?State.timerSecs:cfg.def;
+  el.style.display='inline-block';
+  function tick(){
+    const elapsed=(Date.now()-_qStart)/1000;
+    const rem=Math.max(0,total-elapsed);
+    const pts=getTimedPts(gameId);
+    const pct=rem/total;
+    el.innerHTML='⏱ '+Math.ceil(rem)+'s&nbsp;|&nbsp;💎'+pts;
+    el.style.color=pct>0.6?'var(--ok)':pct>0.3?'var(--warn)':'var(--err)';
+    el.style.background=pct>0.6?'rgba(39,174,96,.12)':pct>0.3?'rgba(243,156,18,.12)':'rgba(231,76,60,.12)';
+    if(rem<=0){clearInterval(_timerInt);if(onEnd)onEnd();}
+  }
+  tick();_timerInt=setInterval(tick,250);
+}
+// Keep startTimer alias for G1 (uses teacher-set global timer, no decay)
+function startTimer(id,secs,onEnd){
+  clearInterval(_timerInt);_qStart=Date.now();
+  const el=document.getElementById(id);if(!el)return;
+  if(!secs){el.style.display='none';return;}
+  el.style.display='inline-block';let t=secs;
+  el.textContent='⏱ '+t;
+  _timerInt=setInterval(()=>{t--;el.textContent='⏱ '+t;if(t<=0){clearInterval(_timerInt);if(onEnd)onEnd();}},1000);
+}
+function stopTimer(){clearInterval(_timerInt);}
+function stopQTimer(){clearInterval(_timerInt);}
 
 /* ══ DRAG / DROP ══════════════════════════════════════════════════════ */
 let _d={item:null,data:null,clone:null,ox:0,oy:0};
@@ -1153,7 +1201,7 @@ const App={
   startSession(){
     const rows=document.getElementById('stInputs').children;
     if(rows.length===0){this.addStartInput();return;}
-    State.students=[];
+    State.students=[];State.streak=0;
     for(const row of rows){
       const name=row.querySelector('input').value.trim()||'學生';
       const lvl=row.querySelector('select').value;
@@ -1164,7 +1212,7 @@ const App={
     this.showHome();
   },
   showHome(){
-    this.showScreen('home');this.renderSB('sbHome');
+    this.showScreen('home');this.renderSB('sbHome');this.renderLBMini();
   },
   showScreen(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -1178,8 +1226,36 @@ const App={
   openTeacher(){this.showScreen('teacher');Teacher.syncUI();},
   addScore(pts){
     if(!State.students.length)return;
-    State.students[State.activeStudent].score+=pts;
+    const st=State.students[State.activeStudent];
+    st.score=Math.max(0,st.score+pts);
     document.querySelectorAll('[id$="sb"],[id="sbHome"]').forEach(el=>this.renderSB(el.id));
+    this.renderLBMini();
+  },
+  markCorrect(pts){
+    State.streak++;
+    let bonus=0;
+    if(State.streak>0&&State.streak%3===0){bonus=5;this._streakNotif();}
+    this.addScore(pts+bonus);
+  },
+  markWrong(penalty){
+    State.streak=0;this.addScore(-penalty);
+  },
+  _streakNotif(){
+    const div=document.createElement('div');div.className='streakNotif';
+    div.textContent='🔥 '+State.streak+'連勝！+5⭐';
+    document.body.appendChild(div);
+    setTimeout(()=>{div.style.opacity='0';div.style.transition='opacity .5s ease';},1500);
+    setTimeout(()=>div.remove(),2100);
+  },
+  renderLBMini(){
+    const el=document.getElementById('lbMini');if(!el)return;
+    if(!State.students.length){el.innerHTML='';return;}
+    const sorted=[...State.students].sort((a,b)=>b.score-a.score);
+    const medals=['🥇','🥈','🥉'];
+    el.innerHTML='<h3>🏆 排行榜</h3>'+sorted.map((s,i)=>
+      '<div class="lbMiniRow"><div class="lbMiniRk">'+( medals[i]||'#'+(i+1))+'</div>'+
+      '<div class="lbMiniNm">'+s.name+'<span style="font-size:11px;color:var(--muted);"> ('+( s.lvl==='b'?'程度B':'程度A')+')</span></div>'+
+      '<div class="lbMiniSc">'+s.score+'⭐</div></div>').join('');
   },
   setActive(i){
     State.activeStudent=i;
@@ -1296,7 +1372,7 @@ const G1={
       sw.el.classList.add('done');sd.el.classList.add('done');
       document.getElementById('g1fb').innerHTML='✅ 正確！';
       document.getElementById('g1fb').style.color='var(--ok)';
-      App.addScore(15);App.renderSB('g1sb');Reward.correct();
+      App.markCorrect(15);App.renderSB('g1sb');Reward.correct();
       this.matched++;
       if(this.matched>=this.total){
         stopTimer();
@@ -1305,9 +1381,9 @@ const G1={
     }else{
       // Wrong
       sw.el.classList.add('wrong');sd.el.classList.add('wrong');
-      document.getElementById('g1fb').innerHTML='❌ 再試試！';
+      document.getElementById('g1fb').innerHTML='❌ 再試試！ -2⭐';
       document.getElementById('g1fb').style.color='var(--err)';
-      Reward.wrong();
+      App.markWrong(2);Reward.wrong();
       setTimeout(()=>{sw.el.classList.remove('wrong','sel');sd.el.classList.remove('wrong','sel');},600);
     }
   },
@@ -1367,11 +1443,11 @@ const G2={
       document.getElementById('g2hint').textContent='💡 提示：'+q.h;
       document.getElementById('g2hint').classList.add('show');
     }
-    startTimer('g2timer',State.timerSecs,()=>this.next());
+    startQTimer('g2timer','g2',()=>this.next());
   },
 
   check(opt,btn){
-    this.answered=true;stopTimer();
+    this.answered=true;stopQTimer();
     const q=this.qs[this.qi];
     const blank=document.getElementById('g2blank');
     const fb=document.getElementById('g2fb');
@@ -1380,16 +1456,18 @@ const G2={
       btn.className='fillOpt correct';
       fb.innerHTML=`✅ 正確！${State.showEn?`<span style="font-size:14px;color:var(--muted);"> (${q.e})</span>`:''}`;
       fb.style.color='var(--ok)';
-      App.addScore(10);App.renderSB('g2sb');Reward.correct();
+      const pts2=getTimedPts('g2');stopQTimer();
+      App.markCorrect(pts2);App.renderSB('g2sb');Reward.correct();
       setTimeout(()=>this.next(),1600);
     }else{
       btn.className='fillOpt wrong';
-      fb.innerHTML='❌ 再想想！';fb.style.color='var(--err)';Reward.wrong();
+      fb.innerHTML='❌ 再想想！ -3⭐';fb.style.color='var(--err)';
+      App.markWrong(3);Reward.wrong();
       setTimeout(()=>{btn.className='fillOpt';this.answered=false;},800);
     }
   },
 
-  next(){stopTimer();this.qi++;this.answered=false;if(this.qi>=this.qs.length)this.done();else this.load();},
+  next(){stopQTimer();this.qi++;this.answered=false;if(this.qi>=this.qs.length)this.done();else this.load();},
 
   done(){
     Reward.celebrate();
@@ -1403,7 +1481,7 @@ const G3={
   qi:0,qs:[],placed:[],
 
   start(){
-    this.qi=0;this.placed=[];
+    this.qi=0;this.placed=[];this.wrongCount=0;
     this.qs=[...SENTENCES].sort(()=>Math.random()-.5).slice(0,10);
     hideBanner('g3banner');
     // Clone builder to clear all accumulated drop listeners
@@ -1416,7 +1494,7 @@ const G3={
 
   load(){
     if(this.qi>=this.qs.length){this.done();return;}
-    const q=this.qs[this.qi];this.placed=[];
+    const q=this.qs[this.qi];this.placed=[];this.wrongCount=0;
     const dots=document.getElementById('g3dots');
     dots.innerHTML=this.qs.map((_,i)=>`<div class="qdot ${i<this.qi?'done':i===this.qi?'cur':''}"></div>`).join('');
     document.getElementById('g3fb').textContent='';
@@ -1425,6 +1503,7 @@ const G3={
     const pool=document.getElementById('g3pool');pool.innerHTML='';
     [...q.words].sort(()=>Math.random()-.5).forEach((w,i)=>{
       const c=document.createElement('div');c.className='wcard';c.textContent=w;c.id='g3c'+i;
+      c.onclick=(()=>{const _w=w,_i=i;return()=>{if(!c.classList.contains('used'))this.addWord(_i+'|'+_w,c);};})(  );
       drag(c,i+'|'+w);pool.appendChild(c);
     });
 
@@ -1434,7 +1513,7 @@ const G3={
 
     const hasPK=State.students.some(s=>s.lvl==='b');
     document.getElementById('g3hintBtn').style.display=(State.showHints&&hasPK)?'':'none';
-    startTimer('g3timer',State.timerSecs,()=>this.check());
+    startQTimer('g3timer','g3',()=>this.next());
   },
 
   addWord(data,srcEl){
@@ -1454,17 +1533,25 @@ const G3={
   },
 
   check(){
-    stopTimer();
+    stopQTimer();
     const q=this.qs[this.qi];
     const fb=document.getElementById('g3fb');
     const built=this.placed.join('');
     const strip=s=>s.replace(/[。！？，、：「」]/g,'');
     if(built===q.correct||strip(built)===strip(q.correct)){
-      fb.innerHTML=`✅ 正確！${State.showEn?`<span style="font-size:14px;color:var(--muted);"> (${q.en})</span>`:''}`;
-      fb.style.color='var(--ok)';App.addScore(12);App.renderSB('g3sb');Reward.correct();
+      const pts3=getTimedPts('g3');
+      fb.innerHTML=`✅ 正確！+${pts3}⭐${State.showEn?` <span style="font-size:14px;color:var(--muted);">(${q.en})</span>`:''}`;
+      fb.style.color='var(--ok)';App.markCorrect(pts3);App.renderSB('g3sb');Reward.correct();
       setTimeout(()=>this.next(),1800);
     }else{
-      fb.innerHTML='❌ 再想想！';fb.style.color='var(--err)';Reward.wrong();
+      this.wrongCount=(this.wrongCount||0)+1;
+      App.markWrong(3);Reward.wrong();
+      if(this.wrongCount>=2){
+        fb.innerHTML='❌ 答案：'+q.correct;fb.style.color='var(--err)';
+        setTimeout(()=>this.next(),1800);
+      }else{
+        fb.innerHTML='❌ 再試試！ -3⭐（再錯一次將跳題）';fb.style.color='var(--err)';
+      }
     }
   },
 
@@ -1481,7 +1568,7 @@ const G3={
     document.getElementById('g3pool').querySelectorAll('.wcard').forEach(c=>c.classList.remove('used'));
   },
 
-  next(){stopTimer();this.qi++;this.placed=[];if(this.qi>=this.qs.length)this.done();else this.load();},
+  next(){stopQTimer();this.qi++;this.placed=[];this.wrongCount=0;if(this.qi>=this.qs.length)this.done();else this.load();},
 
   done(){
     Reward.celebrate();
@@ -1495,7 +1582,7 @@ const G4={
   PUNCTS:['，','。','？','！','：','「','」','、'],
 
   start(){
-    this.qi=0;this.placed={};this.activeSlot=null;
+    this.qi=0;this.placed={};this.activeSlot=null;this.checked=false;this.wrongCount=0;
     this.qs=[...PUNCT_QS].sort(()=>Math.random()-.5);
     hideBanner('g4banner');App.showScreen('g4');App.renderSB('g4sb');
     this._buildKeys();this.load();
@@ -1512,7 +1599,7 @@ const G4={
 
   load(){
     if(this.qi>=this.qs.length){this.done();return;}
-    const q=this.qs[this.qi];this.placed={};this.activeSlot=null;
+    const q=this.qs[this.qi];this.placed={};this.activeSlot=null;this.checked=false;this.wrongCount=0;
     const dots=document.getElementById('g4dots');
     dots.innerHTML=this.qs.map((_,i)=>`<div class="qdot ${i<this.qi?'done':i===this.qi?'cur':''}"></div>`).join('');
     document.getElementById('g4fb').textContent='';
@@ -1533,7 +1620,7 @@ const G4={
     });
     // Auto-select first slot
     const first=sent.querySelector('.pSlot');if(first)this._selectSlot(parseInt(first.dataset.pos),first);
-    startTimer('g4timer',State.timerSecs,()=>this.check());
+    startQTimer('g4timer','g4',()=>{if(!this.checked)this.check();});
 
     const hasPK=State.students.some(s=>s.lvl==='b');
     if(State.showHints&&hasPK){
@@ -1563,7 +1650,8 @@ const G4={
   },
 
   check(){
-    stopTimer();
+    if(this.checked)return;
+    stopQTimer();
     const q=this.qs[this.qi];
     const fb=document.getElementById('g4fb');
     let correct=true;
@@ -1577,11 +1665,26 @@ const G4={
       }
     });
     if(correct){
-      fb.innerHTML='✅ 全部正確！';fb.style.color='var(--ok)';
-      App.addScore(10);App.renderSB('g4sb');Reward.correct();
+      this.checked=true;
+      const pts4=getTimedPts('g4');
+      fb.innerHTML='✅ 全部正確！+'+pts4+'⭐';fb.style.color='var(--ok)';
+      App.markCorrect(pts4);App.renderSB('g4sb');Reward.correct();
       setTimeout(()=>this.next(),1600);
     }else{
-      fb.innerHTML=`❌ 有些不對。提示：${q.hint}`;fb.style.color='var(--err)';Reward.wrong();
+      this.wrongCount=(this.wrongCount||0)+1;
+      App.markWrong(3);Reward.wrong();
+      if(this.wrongCount>=2){
+        fb.innerHTML='❌ 答案已揭示，下一題！';fb.style.color='var(--err)';
+        // Reveal correct answers
+        q.slots.forEach(sl=>{
+          const slEl=document.querySelector(`.pSlot[data-pos="${sl.pos}"]`);
+          if(slEl){slEl.textContent=sl.ans;slEl.classList.add('ok');}
+        });
+        this.checked=true;
+        setTimeout(()=>this.next(),1800);
+      }else{
+        fb.innerHTML='❌ 有些不對。提示：'+q.hint+'（再錯一次將跳題）';fb.style.color='var(--err)';
+      }
     }
   },
 
@@ -1593,7 +1696,7 @@ const G4={
     const first=document.querySelector('.pSlot');if(first)this._selectSlot(parseInt(first.dataset.pos),first);
   },
 
-  next(){stopTimer();this.qi++;this.placed={};this.activeSlot=null;if(this.qi>=this.qs.length)this.done();else this.load();},
+  next(){stopQTimer();this.qi++;this.placed={};this.activeSlot=null;this.checked=false;this.wrongCount=0;if(this.qi>=this.qs.length)this.done();else this.load();},
 
   done(){
     Reward.celebrate();
@@ -1644,21 +1747,23 @@ const G5={
       b.onclick=()=>{if(!this.answered)this.check(opt,b);};
       opts.appendChild(b);
     });
+    startQTimer('g5timer','g5',()=>{if(!this.answered){this.answered=true;this.next();}});
   },
 
   check(opt,btn){
-    const q=this.qs[this.qi];this.answered=true;
+    const q=this.qs[this.qi];this.answered=true;stopQTimer();
     const fb=document.getElementById('g5fb');
     if(opt===q.a){
+      const pts5=getTimedPts('g5');
       btn.className='mwOpt correct pop';
-      fb.innerHTML='✅ 正確！';fb.style.color='var(--ok)';
-      App.addScore(8);App.renderSB('g5sb');Reward.correct();
+      fb.innerHTML='✅ 正確！+'+pts5+'⭐';fb.style.color='var(--ok)';
+      App.markCorrect(pts5);App.renderSB('g5sb');Reward.correct();
       setTimeout(()=>this.next(),1400);
     }else{
       btn.className='mwOpt wrong';
-      fb.innerHTML=`❌ 不對！答案是「${q.a}」`;fb.style.color='var(--err)';
+      fb.innerHTML='❌ 不對！答案是「'+q.a+'」 -2⭐';fb.style.color='var(--err)';
       document.querySelectorAll('.mwOpt').forEach(b=>{if(b.textContent===q.a)b.className='mwOpt correct';});
-      Reward.wrong();setTimeout(()=>this.next(),2000);
+      App.markWrong(2);Reward.wrong();setTimeout(()=>this.next(),2000);
     }
   },
 
@@ -1691,13 +1796,13 @@ const G6={
   ri:0,answers:{},
 
   start(){
-    this.ri=0;this.answers={};
+    this.ri=0;this.answers={};this.submitted=false;
     hideBanner('g6banner');App.showScreen('g6');App.renderSB('g6sb');this.load();
   },
 
   load(){
     if(this.ri>=READINGS.length){this.done();return;}
-    const r=READINGS[this.ri];this.answers={};
+    const r=READINGS[this.ri];this.answers={};this.submitted=false;
     document.getElementById('g6info').textContent=`📚 ${r.title} (${r.ch}) — 第${this.ri+1}/${READINGS.length}篇`;
     const dots=document.getElementById('g6dots');
     dots.innerHTML=READINGS.map((_,i)=>`<div class="qdot ${i<this.ri?'done':i===this.ri?'cur':''}"></div>`).join('');
@@ -1718,21 +1823,28 @@ const G6={
       }
       qsEl.appendChild(div);
     });
+    startQTimer('g6timer','g6',()=>{if(!this.submitted)this.check();});
   },
 
   _mc(qi,oi,el){
+    if(this.submitted)return;
     const r=READINGS[this.ri];
-    document.querySelectorAll(`.rdOpt[data-qi="${qi}"]`).forEach(o=>o.classList.remove('sel'));
+    document.querySelectorAll(`.rdOpt[data-qi="${qi}"]`).forEach(o=>{
+      o.classList.remove('sel');o.style.borderColor='';o.style.background='';
+    });
     el.classList.add('sel');el.style.borderColor='var(--pri)';
     this.answers[qi]={type:'mc',val:oi,correct:oi===r.qs[qi].ans};
   },
 
   _fill(qi,val){
+    if(this.submitted)return;
     const r=READINGS[this.ri];const q=r.qs[qi];
     this.answers[qi]={type:'fill',val,correct:val.trim()===q.a};
   },
 
   check(){
+    if(this.submitted)return;
+    this.submitted=true;stopQTimer();
     const r=READINGS[this.ri];
     let correct=0,total=r.qs.length;
     r.qs.forEach((q,qi)=>{
@@ -1747,19 +1859,23 @@ const G6={
       }else{
         const inp=document.querySelector(`.rdFill[data-qi="${qi}"]`);
         if(ans.correct){if(inp)inp.style.borderColor='var(--ok)';correct++;}
-        else{if(inp){inp.style.borderColor='var(--err)';inp.placeholder=`答案：${q.a}`;}}
+        else{if(inp){inp.style.borderColor='var(--err)';inp.placeholder='答案：'+q.a;}}
       }
     });
     const fb=document.getElementById('g6fb');
-    const pts=correct*8;
-    fb.innerHTML=`${correct===total?'🎉':'📝'} ${correct}/${total} 正確！+${pts}⭐`;
+    const ptsPerQ=getTimedPts('g6');
+    const wrong=total-correct;
+    const pts=Math.max(0,correct*ptsPerQ-wrong*2);
+    fb.innerHTML=(correct===total?'🎉':'📝')+' '+correct+'/'+total+' 正確！+'+pts+'⭐';
     fb.style.color=correct===total?'var(--ok)':'var(--warn)';
-    if(pts>0){App.addScore(pts);App.renderSB('g6sb');}
+    if(pts>0)App.markCorrect(pts);
+    else if(wrong>0)State.streak=0;
+    App.renderSB('g6sb');
     if(correct>0)Reward.correct();
     setTimeout(()=>this.next(),2400);
   },
 
-  next(){this.ri++;this.answers={};if(this.ri>=READINGS.length)this.done();else this.load();},
+  next(){stopQTimer();this.ri++;this.answers={};this.submitted=false;if(this.ri>=READINGS.length)this.done();else this.load();},
 
   done(){
     Reward.celebrate();
